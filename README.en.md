@@ -1,5 +1,7 @@
 # Excel2CMS
 
+**[Try the live demo](https://bowen0420.github.io/Excel2CMS/) · [Download the offline app](https://github.com/bowen0420/Excel2CMS/releases/download/v1.0.0/Excel2CMS.html) · [Get the source bundle](https://github.com/bowen0420/Excel2CMS/releases/download/v1.0.0/Excel2CMS-1.0.0.zip) · [Release notes](https://github.com/bowen0420/Excel2CMS/releases/tag/v1.0.0)**
+
 [中文说明](README.md) · [Developer guide](docs/developers.md) · [Security](SECURITY.md) · [MIT](LICENSE)
 
 Excel2CMS turns mixed spreadsheet rows into reviewable article and form records. It preserves separate editorial uses of a shared URL, identifies ambiguous article boundaries, checks local file names and previews attachments at the end of the manuscript.

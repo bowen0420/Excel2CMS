@@ -1,5 +1,7 @@
 # Excel2CMS
 
+**[打开在线演示](https://bowen0420.github.io/Excel2CMS/) · [下载离线应用](https://github.com/bowen0420/Excel2CMS/releases/download/v1.0.0/Excel2CMS.html) · [获取完整源码](https://github.com/bowen0420/Excel2CMS/releases/download/v1.0.0/Excel2CMS-1.0.0.zip) · [版本说明](https://github.com/bowen0420/Excel2CMS/releases/tag/v1.0.0)**
+
 [English](README.en.md) · [演示与迁移](docs/demo.md) · [开发者指南](docs/developers.md) · [贡献](CONTRIBUTING.md) · [发行指南](docs/release.md) · [安全与隐私](SECURITY.md)
 
 **把 Excel 里的文章、链接和附件整理成可逐条复核的 CMS 稿件。** 编辑能看见每行使用哪个来源、哪些段落还需要判断、附件最终落在哪里。开发者可以复用同一套解析、映射和草稿回执检查。
