@@ -5,6 +5,14 @@ const Boundary = require('./Boundary.cjs');
 const Batch = require('./Batch.cjs');
 const Mapping = require('./Mapping.cjs');
 const Flow = require('./Flow.cjs');
+const inspectCurrent = require('../extension/inspect.js');
+function extractArticle(snapshot,url) {
+  if(!snapshot || typeof snapshot!=='object' || ![1,9,11].includes(snapshot.nodeType))
+    throw Error('请传入离线网页节点树');
+  const result=inspectCurrent(url,snapshot);
+  if(result.error)throw Error(result.error);
+  return result;
+}
 const labels = { hold: '需处理', ready: '待复核', done: '已复核' };
 const roles = {title:'标题',meta:'元数据',body:'正文',file:'附件',media:'媒体',drop:'排除',review:'待定'};
 
@@ -98,7 +106,11 @@ function setArticle(job, input) {
       return out;
     });
   }
-  job.review=Batch.classify(blocks,job.title,typeof input==='string'?'手动提供的原文':'浏览器采集文本');
+  const meta=input?.extraction;
+  const method=['正文标记','文章区域','主内容区','段落密度'].includes(meta?.method)?meta.method:'';
+  const origin=typeof input==='string'?'手动提供的原文':meta?.origin==='html'?'离线网页':'浏览器采集文本';
+  job.review=Batch.classify(blocks,job.title,origin+(method?' · '+method:''));
+  if(meta?.origin==='html') job.review.warnings.push('保存的网页只解析静态内容，请核对隐藏区、分页及动态加载部分。');
   job.flags=job.flags.filter(t=>t!=='缺原文链接或正文');
   job.checked=false;
 }
@@ -167,5 +179,5 @@ function createPipeline({rules=[], exporters={}}={}) {
     }
   };
 }
-module.exports={SheetReader,Boundary,Batch,Mapping,Flow,fromText,fromSheet,restore,roles,labels,
+module.exports={extractArticle,SheetReader,Boundary,Batch,Mapping,Flow,fromText,fromSheet,restore,roles,labels,
   references,needsStory,blockers,status,stats,check,setRole,setArticle,matchFiles,manuscript,reviewed,statusCSV,createPipeline,prepareDraft};
