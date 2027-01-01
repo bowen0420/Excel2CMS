@@ -14,7 +14,7 @@ python3 tools/release.py releases
 | 发行物 | 使用方式 |
 | --- | --- |
 | `Excel2CMS.html` | 直接离线打开。内容与 `dist/index.html` 相同 |
-| `Excel2CMS-1.0.0.zip` | 解压后保留完整项目结构。根目录有 README、LICENSE、源码、命令行、浏览器扩展和测试 |
+| `Excel2CMS-1.1.0.zip` | 解压后保留完整项目结构。根目录有 README、LICENSE、源码、命令行、浏览器扩展和测试 |
 
 ## 公开前检查
 

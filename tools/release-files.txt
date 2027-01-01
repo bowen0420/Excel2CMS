@@ -11,9 +11,11 @@ README.md
 SECURITY.md
 bin/article.py
 bin/excel2cms.cjs
+bin/html_tree.py
 bin/xlsx_reader.py
 dist/index.html
 docs/demo.md
+docs/extraction.md
 docs/developers.md
 docs/release.md
 examples/article.txt
@@ -28,6 +30,7 @@ examples/library.xlsx
 examples/pages/S0005.txt
 examples/snapshot.json
 examples/source.json
+examples/workshop.html
 extension/form.js
 extension/inspect.js
 extension/manifest.json
@@ -42,6 +45,7 @@ src/SheetReader.cjs
 src/index.cjs
 test/core.cjs
 test/extension.cjs
+test/extract.cjs
 test/integration.cjs
 test/legacy.cjs
 test/ui.cjs

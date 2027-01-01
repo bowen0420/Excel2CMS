@@ -41,15 +41,37 @@ function listFiles(root){
  }
  scan(root,0);return Batch.index(all)
 }
+function htmlTree(input) {
+ for(const exe of (process.platform==='win32'?['py','python','python3']:['python3','python'])){
+  const result=spawnSync(exe,[...(exe==='py'?['-3']:[]),'-I','-B',path.join(__dirname,'html_tree.py')],
+    {input,encoding:'utf8',maxBuffer:24*1024*1024,timeout:12000,windowsHide:true});
+  if(result.error?.code==='ENOENT')continue;
+  if(result.status!==0)fail('HTML 无法解析或超过限制');
+  return JSON.parse(result.stdout);
+ }
+ fail('解析 HTML 需要 Python 3');
+}
 function loadPages(b,dir){
  if(!fs.lstatSync(dir).isDirectory())fail('正文目录无效');
  let total=0;
  for(const j of b.jobs){
   if(!j.source||j.kind!=='article'||j.list||/关联|图解/.test(j.action)||j.review)continue;
-  const p=path.join(dir,j.source+'.txt');if(!fs.existsSync(p))continue;
-  const [url,...lines]=read(p,1800000).replace(/\r\n?/g,'\n').split('\n');
+  const names=['.txt','.json','.html','.htm'].map(ext=>j.source+ext).filter(name=>fs.existsSync(path.join(dir,name)));
+  if(!names.length)continue;
+  if(names.length>1){j.flags.push('同一来源有多份素材，请保留一份');continue;}
+  const name=names[0],raw=read(path.join(dir,name),2000000);
+  if((total+=raw.length)>5000000)fail('待复核正文超过 500 万字，请拆分');
+  if(!name.endsWith('.txt')){
+   try {
+    const input=name.endsWith('.json')?JSON.parse(raw):sdk.extractArticle(htmlTree(raw),j.url);
+    sdk.setArticle(j,input);
+    j.review.method=name+' · '+j.review.method;
+   } catch(e) {j.flags.push('本地来源未导入，'+(e instanceof SyntaxError?'JSON 格式无效':e.message));}
+   continue;
+  }
+  const [url,...lines]=raw.replace(/\r\n?/g,'\n').split('\n');
   if(url.trim()!==j.url){j.flags.push('素材首行网址与来源不符，跳过');continue}
-  const body=lines.join('\n');if((total+=body.length)>5000000)fail('待复核正文超过 500 万字，请拆分');
+  const body=lines.join('\n');
   try{
    const parts=Boundary.plain(Batch.clean(body));
    for(const block of parts)if(/^〔(图|媒体|视频)/.test(block.text))block.kind='media';else if(/^〔附件/.test(block.text))block.kind='file';else if(/^〔表格/.test(block.text))block.kind='table';

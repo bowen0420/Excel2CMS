@@ -72,7 +72,17 @@ async function demo(){
   await handlers.change({target:{id:'dup',dataset:{},checked:true}});
   assert.doesNotMatch(id('sourceRows').innerHTML,/S0001/);
   assert.match(id('sourceRows').innerHTML,/行 9/);
-  fire('jump',7);fire('addstory');fire('sampleArticle');fire('applyStory');
+  fire('jump',7);fire('addstory');
+  const sampleDoc=JSON.stringify(require('../examples/source.json'));
+  const imported={id:'article',dataset:{},files:[{name:'sample.json',size:sampleDoc.length,
+    async arrayBuffer(){return new TextEncoder().encode(sampleDoc).buffer;}}]};
+  await handlers.change({target:imported});
+  assert.match(id('modal').innerHTML,/网页提取预览/);
+  fire('close');
+  assert.match(id('detail').innerHTML,/待补充原文/);
+  fire('addstory');await handlers.change({target:imported});fire('useSource');
+  assert.match(id('detail').innerHTML,/古籍补纸/);
+  fire('addstory');fire('sampleArticle');fire('applyStory');
   assert.match(id('detail').innerHTML,/古籍补纸/);
   fire('nav-mapping');
   assert.match(id('workspace').innerHTML,/已匹配 5 \/ 6/);
