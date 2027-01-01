@@ -68,7 +68,7 @@ def main():
     destination.mkdir(parents=True, exist_ok=True)
     html = destination / 'Excel2CMS.html'
     target = destination / ('Excel2CMS-' + version + '.zip')
-    check(not html.exists() and not target.exists(), 'Choose a new output location')
+    check(not html.exists() and not target.exists() and not (destination / ('Excel2CMS-Chrome-' + version + '.zip')).exists(), 'Choose a new output location')
     with zipfile.ZipFile(target, 'x') as bundle:
         for name, data in entries.items():
             info = zipfile.ZipInfo('Excel2CMS/' + name, (2027, 1, 1, 0, 0, 0))
@@ -82,7 +82,27 @@ def main():
             check(bundle.read('Excel2CMS/' + name) == data, 'Mismatch in ' + name)
     with html.open('xb') as fp:
         fp.write(entries['dist/index.html'])
-    print(f'Checked {len(entries)} source files. Created {target} and {html}')
+    extension = destination / ('Excel2CMS-Chrome-' + version + '.zip')
+    files = {n.split('/', 1)[1]: data for n, data in entries.items() if n.startswith('extension/')}
+    check(set(files) == {'manifest.json', 'popup.js', 'popup.html', 'inspect.js', 'form.js'},
+          'Review the extension file list before publishing')
+    files['LICENSE'] = entries['LICENSE']
+    manifest = json.loads(files['manifest.json'])
+    check(manifest['permissions'] == ['activeTab', 'scripting'] and
+          not any(k in manifest for k in ('host_permissions', 'content_scripts', 'background')),
+          'Unexpected extension permissions or background behavior')
+    check(('v' + version).encode() in files['popup.html'], 'Popup version mismatch')
+    with zipfile.ZipFile(extension, 'x') as bundle:
+        for name, data in sorted(files.items()):
+            info = zipfile.ZipInfo(name, (2027, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.create_system = 3
+            info.external_attr = 0o100644 << 16
+            bundle.writestr(info, data)
+    with zipfile.ZipFile(extension) as bundle:
+        check(bundle.testzip() is None and all(bundle.read(n) == data for n, data in files.items()),
+              'Extension archive validation failed')
+    print(f'Checked {len(entries)} source files. Created {target}, {html} and {extension}')
 
 
 if __name__ == '__main__':
