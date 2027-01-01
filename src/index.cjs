@@ -179,5 +179,6 @@ function createPipeline({rules=[], exporters={}}={}) {
     }
   };
 }
-module.exports={extractArticle,SheetReader,Boundary,Batch,Mapping,Flow,fromText,fromSheet,restore,roles,labels,
+const {draftPacket,createCMSAdapter}=require('./Adapter.cjs')(prepareDraft);
+module.exports={draftPacket,createCMSAdapter,extractArticle,SheetReader,Boundary,Batch,Mapping,Flow,fromText,fromSheet,restore,roles,labels,
   references,needsStory,blockers,status,stats,check,setRole,setArticle,matchFiles,manuscript,reviewed,statusCSV,createPipeline,prepareDraft};
