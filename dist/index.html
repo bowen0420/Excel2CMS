@@ -1,0 +1,1966 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Excel2CMS 本地采编工作台。检查 Excel，按来源查重，逐段核对文章，导出采编材料。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Excel2CMS · 采编工作台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='0' width='32' height='32' rx='8' fill='%23007e60'/%3E%3Cpath fill='white' d='M7 7H25L21 11H7ZM7 14H22L18 18H7ZM7 21H19L15 25H7Z'/%3E%3C/svg%3E">
+<style>:root{--fg:#172c31;--dim:#64747b;--fade:#87949a;--line:#e2e8e9;--green:#06785c;--dark:#095844;--mint:#e5f6ef;--soft:#f5f8f9;--amber:#ac5c0b;--blue:#4262c0;--shadow:0 2px 4px #234d4505,0 1px 1px #234d4503}
+*{box-sizing:border-box}
+html{background:#f4f7f7;color:var(--fg);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+body,h1,h2,h3,p,dl,dd{margin:0}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit;max-width:100%}
+button,select,summary{cursor:pointer}
+button,select,input,textarea,.search{border:1px solid #d9e2e3;border-radius:8px;background:white;outline:none}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:37px;padding:7px 14px;white-space:nowrap;font-weight:550;font-size:13px;line-height:1.45;transition:background .14s,color .14s,border-color .14s}
+button:hover:not(:disabled){background:#f3faf7;color:var(--green);border-color:#b3cfbf}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.search:focus-within,summary:focus-visible{outline:3px solid #a4d9c9;outline-offset:2px}
+button:disabled,select:disabled{opacity:.42;cursor:default}
+input,select,textarea{padding:8px 10px;font-size:13px;min-width:0}
+textarea{width:100%;resize:vertical;display:block;min-height:90px;line-height:1.75}
+input[type=checkbox]{accent-color:var(--green)}
+svg{flex-shrink:0;vertical-align:middle} button svg{stroke-width:1.9}
+h1{font-size:26px;line-height:1.32;font-weight:680;letter-spacing:.015em}
+h2{font-size:16px;letter-spacing:.01em;font-weight:650}
+h3{font-size:17px;line-height:1.55;overflow-wrap:anywhere}
+b,strong{font-weight:620}
+em{font-style:normal;color:#b2c1c4}
+hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+.primary{border-color:var(--green);background:var(--green);color:#fff;box-shadow:0 1px 2px #0d553115}
+button.primary:hover:not(:disabled){background:var(--dark);color:white;border-color:var(--dark)}
+.quiet,.linkish,.brand{background:transparent;border-color:transparent;padding:5px;color:var(--dim)}
+.linkish{color:var(--green)}
+button.linkish:hover,button.quiet:hover{border-color:transparent}
+button.small{min-height:28px;font-size:12px;padding:4px 10px;gap:4px;border-radius:6px}
+.small svg{width:14px;height:14px}
+.small.linkish{padding:2px 4px}
+button.square{min-height:28px;width:28px;padding:0;border-radius:7px;background:white;color:#4d5e62}
+.square svg{width:15px}
+.green{color:var(--green)}.orange{color:var(--amber)}.muted,.tiny{font-size:12px;color:var(--dim)}.tiny{color:var(--fade)}
+.flex,.sub,.topIn,.intro,.listTools,.detailbar,.subject,.origin,.pager,.metric,.mapRow,dialog>header,dialog>footer,.tabs{display:flex;align-items:center;gap:10px;min-width:0}
+.push{margin-left:auto}
+.frame{max-width:1580px;margin:auto;padding:0 clamp(24px,4.3vw,76px)}
+.top{background:#fff;border-bottom:1px solid var(--line)}
+.topIn{height:68px;gap:clamp(25px,4.2vw,70px)}
+.brand{font-size:22px;color:#102e29;font-weight:750;letter-spacing:-.045em;padding:0;gap:0}
+.brand svg{margin-right:10px}
+.brand span{color:#0c9774}
+.brand:hover:not(:disabled){background:transparent;border-color:transparent}
+nav{align-self:stretch;display:flex;gap:clamp(20px,2.2vw,36px)}
+nav button,.tabs button{font-weight:550;border:0;position:relative;border-radius:0;color:var(--dim);background:none;height:100%;padding:0 4px;font-size:14px}
+nav button.active,.tabs button.active{color:var(--green);font-weight:650}
+nav button.active:after,.tabs button.active:after{content:"";position:absolute;bottom:-1px;left:0;right:0;background:var(--green);height:3px;border-radius:2px}
+.local{display:flex;align-items:center;gap:7px;color:#43645a;font-size:12px;border-right:1px solid var(--line);padding-right:18px}
+.local i,.pill i{width:6px;height:6px;border-radius:100%;background:currentColor}
+.local i{color:#1ca77b;box-shadow:0 0 0 3px #e5f7ee}
+.intro{margin:27px 0 22px;justify-content:space-between}
+.sub{font-size:12.5px;color:var(--dim);gap:7px;margin-top:7px}
+.sub>svg{color:var(--green)}
+.demo{font-size:11px;border:1px solid #cfdfdb;border-radius:5px;background:#e8f4f0;padding:1px 6px;color:#367260;white-space:nowrap}
+.unsaved{color:#a66922;font-size:11px;white-space:nowrap}
+.filename,.clamp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;min-width:0}
+.filename{max-width:min(38vw,460px)}
+.toolbar{gap:10px}
+.toolbar button{min-height:39px;padding-inline:15px;box-shadow:var(--shadow)}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0 0 20px}
+.metric,.panel{border-radius:14px;background:white;box-shadow:var(--shadow);border:1px solid var(--line)}
+.metric{padding:20px 22px;min-height:86px;gap:14px;justify-content:flex-start;position:relative;overflow:hidden}
+.metric:hover:not(:disabled){background:#fff}
+.metric.active{border-color:#4eae93;box-shadow:0 0 0 1px #4eae93 inset;background:#f8fffc}
+.metric strong{margin-left:auto;font-size:29px;line-height:1;font-weight:660;letter-spacing:-.03em}
+.countLabel{font-size:14px;color:#3d5155;font-weight:560}
+.statIcon,.docIcon{display:inline-grid;place-items:center;background:var(--mint);color:var(--green);border-radius:12px;width:43px;height:43px;flex:none}
+.hold .statIcon,.hold.pill{color:#b36210;background:#fff2df}
+.ready .statIcon,.ready.pill{color:#4265c7;background:#eef3ff}
+.done .statIcon,.done.pill{color:#078160;background:#e5f7ef}
+.all .statIcon{background:#daf3e9}
+.split{display:grid;grid-template-columns:minmax(0,1.67fr) minmax(375px,1fr);gap:18px;align-items:stretch;--panelH:clamp(555px,calc(100dvh - 339px),805px)}
+.panel{min-width:0;overflow:hidden}
+.tasks{min-height:var(--panelH);display:flex;flex-direction:column}
+.listTools{padding:17px 21px;gap:12px}
+.listTools h2{flex-shrink:0}
+.toolsRight{gap:9px}
+.search{display:flex;align-items:center;gap:7px;padding-left:10px;min-width:130px;color:var(--fade);height:34px}
+.search input{border:none;background:none;outline:none!important;font-size:12px;width:155px;color:var(--fg);padding:6px 6px 6px 0}
+input::placeholder,textarea::placeholder{color:#95a2a6}
+.toolsRight select{padding:6px 9px;min-height:34px;font-size:12px}
+#rows{flex:1;display:flex;flex-direction:column}
+.line{display:grid;align-items:center;grid-template-columns:40px minmax(0,1fr) 79px 82px 78px;width:100%;gap:10px;padding:0 20px;text-align:left;justify-content:stretch}
+.tablehead{min-height:38px;background:#f7f9fa;color:var(--dim);border-top:1px solid #edf1f1;border-bottom:1px solid #ebf0f0;font-size:12px;font-weight:550}
+.task{border:0;background:white;border-radius:0;border-bottom:1px solid #edf0f1;min-height:calc((var(--panelH) - 166px) / 8);padding-block:10px;font-weight:430;color:#4b5b62;font-size:12.5px}
+.task:hover:not(:disabled){border-color:#e5f0eb}
+.task.selected,.task.selected:hover{background:#eaf7f2;box-shadow:inset 3px 0 var(--green)}
+.taskName{display:flex;align-items:center;gap:10px;color:#203138;font-size:13.5px;font-weight:540;min-width:0}
+.task.selected .taskName{color:#06694f;font-weight:640}
+.docIcon{width:28px;height:28px;border-radius:8px;background:#edf3ff;color:#5071bd}
+.docIcon.form{background:#e8f7f1;color:#158665}
+.docIcon.ref{background:#f2eefc;color:#815ab8}
+.docIcon.image{background:#fff4e9;color:#af6a26}
+.num,.colSource,.pno{font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--dim);letter-spacing:-.025em}
+.colSource small{margin-left:3px;font-size:11px}
+.reused{color:#8354aa}
+.clamp svg{color:#809196}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:30px;min-width:69px;width:max-content;padding:4px 10px;font-size:12px;line-height:1.4;font-weight:530;flex:none;white-space:nowrap}
+.pill i{width:5px;height:5px}
+.pager{margin-top:auto;min-height:57px;padding:12px 20px;font-size:12px;color:var(--dim)}
+.pager .flex{gap:13px}
+.pager b{font-size:12px;color:#405159;font-weight:500}
+#detail{display:flex;flex-direction:column;height:var(--panelH)}
+.detailTop{padding:17px 21px 0;border-bottom:1px solid var(--line)}
+.detailbar{gap:7px;min-height:32px}
+.detailbar .tiny{margin-right:6px}
+.mobileBack{display:none}
+.subject{margin:15px 0 5px;justify-content:space-between}
+.subject h3{font-size:18px;letter-spacing:0}
+.tags{margin:0;gap:9px;font-size:12px}
+.tags button{min-height:22px;padding:0}
+.tabs{gap:22px;height:44px;margin-top:4px}
+.tabs button{font-size:13px;padding-inline:1px}
+.detailBody{padding:16px 20px 21px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#d3dfdf transparent;flex:1;min-height:0;overflow-wrap:anywhere}
+.detailFooter{padding:13px 20px;border-top:1px solid var(--line);box-shadow:0 -4px 16px #234d4504}
+.detailFooter .primary{min-width:121px}
+.resolve,.notice,.files{background:#fffbf1;border:1px solid #f1dfb7;color:#935112;padding:12px 14px;border-radius:10px;font-size:13px;margin:0 0 14px}
+.resolve .flex{gap:7px}
+.resolve .push{font-size:12px}
+.resolve p{margin:7px 0 11px;color:#53432f}
+.resolve .yes{color:#855013;border-color:#edcf93;background:#ffefd0}
+.resolve .quiet{color:#8b5b22}
+.blockhead{margin-bottom:5px;font-size:13px}
+.para{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px dashed #e4eaea;font-size:13px;line-height:1.8}
+.pno{font-size:11px;color:var(--fade);padding-top:5px}
+.excerpt{flex:1;min-width:0;white-space:pre-line}
+.para.meta,.para.drop{color:#77858a}
+.drop .excerpt{text-decoration:line-through}
+.role{border:0;border-radius:5px;padding:3px;font-size:11px;max-width:76px;color:#49666e;background:#f0f4f5;height:24px}
+.body .role{background:#e6f6ee;color:#107b5c}
+.review .role{background:#fff1d2;color:#a55c0a}
+.title .role{color:#4767bc;background:#eef2ff}
+.notice{display:flex;align-items:flex-start;gap:8px;line-height:1.7}
+.notice svg{margin-top:3px}
+.info{color:#445d81;background:#f1f6fc;border-color:#d9e5f6}
+.files{margin-top:14px;background:#f8fafb;color:var(--fg);border-color:var(--line)}
+.files .flex{margin-bottom:10px;flex-wrap:wrap}
+.files p{margin-top:8px}
+details{margin-top:16px;color:var(--dim);font-size:12px}
+details p{margin-top:6px}
+dl{display:grid;grid-template-columns:minmax(76px,27%) minmax(0,1fr);font-size:13px}
+dt,dd{padding:10px 0;border-bottom:1px solid #edf0ef;white-space:pre-wrap}
+dt{color:var(--dim);padding-right:10px}
+article{font-size:14px;padding:4px;line-height:1.95;margin-bottom:14px}
+article p{margin:12px 0;white-space:pre-wrap}
+article h3{text-align:center}
+.empty{padding:48px 20px;text-align:center;color:var(--dim);margin:auto}
+.empty p,.empty h3{margin:10px auto}
+.empty>svg{color:#90a3ae}
+.end{display:flex;gap:12px;justify-content:space-between;font-size:11px;padding:16px 0;color:#74868b}
+.end b{font-weight:400;padding-left:4px}
+.widePanel .listTools{padding:20px 25px;flex-wrap:wrap}
+.sourceRow{display:grid;grid-template-columns:minmax(0,1.25fr) 88px minmax(0,1fr);align-items:center;gap:18px;padding:17px 25px;border-top:1px solid var(--line)}
+.origin>div{min-width:0;overflow-wrap:anywhere}
+.url{color:var(--dim);font-size:12px;word-break:break-all}
+.refnum,.toggle{font-size:13px;white-space:nowrap}
+.jumps{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.toggle{display:flex;gap:5px;align-items:center}
+.mapbody{padding:0 25px 22px}
+.mapbody>p{margin:0 0 18px;color:var(--dim);overflow-wrap:anywhere}
+.mapRow{display:grid;grid-template-columns:1fr 1fr .75fr 1.6fr;gap:18px;padding:15px 12px;border-bottom:1px solid var(--line);font-size:13px}
+.mapRow>div{min-width:0;overflow-wrap:anywhere}
+.mapRow select{width:100%}
+.mapRow.tablehead{padding-block:10px}
+.mapRow .clamp{color:var(--fg);font-size:13px}
+.mapFoot{margin:18px 0;flex-wrap:wrap}
+dialog{padding:0;width:min(480px,94vw);color:var(--fg);border:0;border-radius:17px;box-shadow:0 25px 90px #102a2c40;max-height:91dvh}
+dialog::backdrop{background:#112e3459;backdrop-filter:blur(3px)}
+dialog.wide{width:min(610px,94vw)}
+dialog>header,dialog>footer{padding:16px 23px;justify-content:space-between;border-bottom:1px solid var(--line)}
+dialog>footer{border:0;border-top:1px solid var(--line);justify-content:flex-end;flex-wrap:wrap}
+.dialog-body{padding:20px 23px;overflow-wrap:anywhere}
+.dialog-body p{margin:6px 0 14px}
+.dialog-body .filename{max-width:100%}
+.dialog-body label{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;font-size:13px}
+.fields2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.fields2>*{min-width:0}
+.droparea{display:flex;width:100%;align-items:center;flex-direction:column;border:1.5px dashed #9cc7b9;background:#f6fbf9;padding:25px 10px;border-radius:12px;margin-bottom:12px}
+.droparea b{font-size:15px}
+.droparea>span:last-child,.exportBtn span{display:block;font-weight:400;font-size:12px;color:var(--dim)}
+.dialog-body .mapFoot{margin-bottom:0}
+.exportBtn{display:flex;width:100%;text-align:left;justify-content:flex-start;margin-bottom:9px;padding:12px 15px;gap:14px}
+.exportBtn svg{color:var(--green);width:20px;height:20px}
+.exportBtn svg:last-child{margin-left:auto;width:16px;color:var(--dim)}
+.exportBtn b{display:block;margin-bottom:3px;font-size:14px}
+.exportBtn div{white-space:normal}
+.manual{font-size:13.5px;line-height:1.8}
+.manual h3{font-size:15px}
+#error{color:#b53a25;font-size:13px}
+#error:not(:empty){background:#fff2ee;padding:10px;margin-top:12px;border-radius:8px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,12px);pointer-events:none;opacity:0;background:#12372f;color:white;padding:11px 17px;border-radius:9px;z-index:10;font-size:13px;transition:.22s}
+#toast.visible{transform:translate(-50%,0);opacity:1}
+#drag:not([hidden]){background:#f7fffbf0;position:fixed;inset:14px;display:grid;place-items:center;border:3px dashed #34a685;color:var(--green);font-size:24px;font-weight:600;border-radius:20px;z-index:4;pointer-events:none}
+@media(min-width:1550px){.line{grid-template-columns:54px minmax(0,1fr) 110px 104px 86px}.task,.taskName,.para{font-size:14px}.detailBody{padding-inline:24px}}
+@media(max-width:1200px){.frame{padding-inline:24px}.split{gap:14px;grid-template-columns:minmax(0,1.55fr) minmax(360px,1fr)}.line{grid-template-columns:32px minmax(0,1fr) 70px 67px 69px;padding-inline:15px;gap:6px}.listTools{padding-inline:15px}.metric{padding:15px;gap:11px}.metrics{gap:12px}.search input{width:128px}.taskName{gap:7px}.colSource{font-size:11px}}
+@media(max-width:1050px){.line{grid-template-columns:32px minmax(0,1fr) 68px 72px}.colSource{display:none}.metric strong{font-size:25px}.statIcon{width:36px;height:36px}.frame{padding-inline:18px}.metric{min-height:75px}.topIn{gap:24px}.local{display:none}}
+@media(max-width:900px){.split{display:block}.tasks{min-height:0}#detail{display:none}.focus #detail{position:fixed;inset:0;display:flex;height:100dvh;z-index:3;border:0;border-radius:0}.focus{overflow:hidden}.focus .detailbar h2{display:none}.mobileBack{display:flex}.metric{padding:12px;gap:7px}.metric .statIcon{width:28px;height:28px;border-radius:8px}.statIcon svg{width:18px}.countLabel{font-size:13px}.metrics{gap:8px}.task{min-height:57px}.intro{flex-wrap:wrap}.local{display:none}.line{grid-template-columns:38px minmax(0,1fr) 76px 85px 74px}.colSource{display:inline}.sourceRow{grid-template-columns:1fr 66px}.jumps{grid-column:span 2;justify-content:start}nav{gap:13px}.topIn{gap:18px}.topIn button:not(.brand){font-size:13px}.mapRow{gap:12px}}
+@media(max-width:730px){.topIn{height:auto;padding-top:13px;flex-wrap:wrap;gap:6px}.brand{font-size:20px}.brand svg{width:31px;height:31px}.local{display:flex}.rightnav{gap:6px}nav{order:3;width:100%;justify-content:space-between;height:43px;gap:5px}.intro{margin:19px 0 14px;gap:14px}.intro h1{font-size:22px}.sub{font-size:12px}.filename{max-width:62vw}.toolbar{gap:7px;width:100%}.toolbar button{font-size:12px;min-height:36px;gap:5px;flex:1;padding-inline:5px}.toolbar button svg{width:15px}.metric{min-height:62px;flex-direction:column-reverse;padding:10px 2px;gap:5px;border-radius:10px}.metric .statIcon{display:none}.metric strong{font-size:21px;margin:0}.countLabel{font-size:11px}.metrics{margin-bottom:13px}.line{grid-template-columns:31px minmax(0,1fr) 65px 69px;padding-inline:12px}.colSource{display:none}.task{font-size:12px}.frame{padding-inline:13px}.listTools,.widePanel .listTools{padding:13px;flex-wrap:wrap;gap:9px}.toolsRight{width:100%;flex-wrap:wrap}.toolsRight .search{flex:1}.search input{width:100%}.mapbody{padding:0 14px 14px}.mapRow{grid-template-columns:1fr 1fr;padding-inline:2px}.mapRow.tablehead{display:none}.mapRow .muted{font-size:11px}.sourceRow{padding:15px}.mapFoot{gap:5px}.mapFoot button,.toolsRight button{font-size:12px;padding:5px 8px}.end{font-size:10px}.end b{display:none}.detailBody,.detailTop,.detailFooter{padding-inline:16px}.detailFooter{padding-bottom:max(14px,env(safe-area-inset-bottom))}.detailbar .tiny{font-size:13px}.quiet.mobileBack{padding-left:0}.detailBody{padding-top:13px}.detailTop{padding-top:10px}.subject{margin-top:9px}.subject h3{font-size:16px}.tabs{gap:20px}.para{gap:7px}.detailBody select{max-width:74px}.origin b{font-size:13px}#toast{width:max-content;max-width:88%}}
+@media(max-width:520px){.line{grid-template-columns:28px minmax(0,1fr) 65px;padding:8px 12px}.line>*:nth-child(3){display:none}.taskName{font-size:13px}.pill{font-size:11px;min-width:60px;padding:4px 7px}.tablehead{font-size:11px}.docIcon{width:24px;height:24px}.taskName .clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;overflow-wrap:anywhere}.dialog-body{padding:16px}.dialog-body label{font-size:12px}.local{padding-right:8px}.intro .filename{max-width:56vw}.toolsRight .search{min-width:110px}.droparea>span:last-child{font-size:11px}.panel{border-radius:11px}}
+@media(max-width:365px){.local{display:none}.toolbar button{font-size:11px}.toolbar button svg:nth-child(2){display:none}.rightnav button span{display:none}.resolve .flex{flex-wrap:wrap}nav button svg{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.subject h3{max-height:5em;overflow:auto}
+.tags{flex-wrap:wrap;overflow-wrap:anywhere;max-height:4.8em;overflow:auto}
+.detailFooter .flex{flex-wrap:wrap;gap:6px}
+@media(max-width:420px){.detailFooter .primary{min-width:94px;padding-inline:9px}.detailFooter button{font-size:12px}.detailFooter{padding-inline:12px}.detailFooter svg{width:14px}.rightnav button span{font-size:12px}.mapFoot .linkish{font-size:12px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="frame topIn">
+<button class="brand" data-act="home" aria-label="Excel2CMS 首页">
+<svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#08785d"/><path fill="#fff" d="M8 8h21l-4.5 5H8zm0 8h17l-4.5 5H8z"/><path d="M8 24h13l-4.5 5H8z" fill="#87e4bf"/></svg>Excel<span>2</span>CMS</button>
+<nav id="nav" aria-label="工作区"></nav>
+<div class="flex push rightnav"><span class="local" title="仅在当前页面处理，不上传文件"><i></i>本地运行</span><button data-act="guide" class="quiet" id="guide">使用指南</button></div>
+</div></header>
+<main class="frame">
+<div id="heading"></div><div id="summary"></div><div id="workspace"></div>
+<footer class="end"><span>Excel2CMS <b>v1.0.0</b></span><span>数据仅保留在当前页面，离开前请导出进度。</span></footer>
+</main>
+<dialog id="modal" aria-labelledby="modal-title"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<input hidden type="file" id="input" accept=".xlsx,.csv,.tsv,.json,.txt">
+<input hidden type="file" id="folder" webkitdirectory multiple>
+<input hidden type="file" id="schema" accept=".json">
+<input hidden type="file" id="article" accept=".json,.txt">
+<div id="drag" hidden>松开以导入清单</div>
+<script type="application/json" id="initial-state">null</script>
+<script>(()=>{'use strict';const modules=Object.create(null);function load(n){if(!Object.hasOwn(modules,n))throw Error('Unknown module '+n);return modules[n]}
+modules["./SheetReader.cjs"]=(function(module,require){
+'use strict';
+
+const SheetReader = (() => {
+  const fail=m=>{throw Error(m)}, dec=new TextDecoder('utf-8',{fatal:true});
+  const mib=1024*1024;
+  const tags=(n,t)=>Array.from(n.getElementsByTagNameNS('*',t));
+  const one=(n,t)=>tags(n,t)[0];
+  const attr=(n,k)=>n?.getAttribute(k)||'';
+  const chars=n=>tags(n,'t').filter(x=>x.parentNode.localName!=='rPh').map(x=>x.textContent).join('');
+  function indexCol(s) {
+    const a=/^[A-Z]{1,3}/.exec(s||'');if(!a)fail('无效的列坐标');
+    return Array.from(a[0]).reduce((n,c)=>26*n+c.charCodeAt(0)-64,0)-1;
+  }
+  function rel(base,to) {
+    if(!to||/[\\?#:]/.test(to))return '';
+    const p=to.startsWith('/')?[]:base.split('/').slice(0,-1);
+    for(const u of to.split('/')){if(!u||u==='.')continue;if(u==='..'){if(!p.length)return '';p.pop()}else p.push(u)}
+    return p.join('/');
+  }
+  const table=Array.from({length:256},(_,b)=>{for(let i=0;i<8;i++)b=b&1?(b>>>1)^0xedb88320:b>>>1;return b>>>0});
+  function crc(bytes){let n=0xffffffff;for(let c of bytes)n=(n>>>8)^table[(n^c)&255];return (n^0xffffffff)>>>0}
+  function zip(buffer){
+    const a=new Uint8Array(buffer), v=new DataView(buffer), u16=i=>v.getUint16(i,true),u32=i=>v.getUint32(i,true);
+    let p=a.length-22;
+    while(p>=Math.max(0,a.length-65557)&&u32(p)!==0x06054b50)p--;
+    if(p<0||p<a.length-65557||u32(p)!==0x06054b50)fail('无法识别工作簿。旧版 .xls 或加密文件请另存为普通 .xlsx。');
+    const n=u16(p+10),files=new Map(); let off=u32(p+16),size=0;
+    if(n>3000||u16(p+4)||u16(p+6))fail('工作簿过大或已分卷，请拆分。');
+    for(let i=0;i<n;i++){
+      if(u32(off)!==0x02014b50)fail('文件目录不完整');
+      const len=u16(off+28), name=dec.decode(a.subarray(off+46,off+46+len));
+      const meta={method:u16(off+10),crc:u32(off+16),packed:u32(off+20),raw:u32(off+24),loc:u32(off+42)};
+      size+=meta.raw;
+      if(size>90*mib||meta.raw>24*mib||u16(off+8)&1||files.has(name))fail('文件超限、加密或有同名条目。请拆分后重试。');
+      files.set(name,meta);off+=46+len+u16(off+30)+u16(off+32);
+    }
+    if([...files.keys()].some(n=>/vbaProject\.bin$/i.test(n)))fail('不读取含宏的文件');
+    return async name=>{
+      const m=files.get(name);if(!m)return null;
+      if(u32(m.loc)!==0x04034b50)fail('文件头损坏');
+      const start=m.loc+30+u16(m.loc+26)+u16(m.loc+28);
+      let chunk=a.subarray(start,start+m.packed);
+      if(m.method===8){
+        const recv=new Uint8Array(m.raw);let used=0;
+        const rd=new Blob([chunk]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+        for(;;){const part=await rd.read();if(part.done)break;
+          if(used+part.value.length>m.raw){await rd.cancel();fail('文件大小校验失败')}
+          recv.set(part.value,used);used+=part.value.length}
+        if(used!==m.raw)fail('文件截断');chunk=recv;
+      }else if(m.method!==0)fail('不支持此压缩格式');
+      if(chunk.length!==m.raw||crc(chunk)!==m.crc)fail('工作簿完整性校验失败');
+      const raw=dec.decode(chunk);
+      if(/<!DOCTYPE|<!ENTITY/i.test(raw))fail('XML 含外部声明');
+      const doc=new DOMParser().parseFromString(raw,'application/xml');
+      if(one(doc,'parsererror'))fail('XML 结构错误');
+      return doc;
+    }
+  }
+  function csv(s,sep){
+    const rows=[];let field='',arr=[],quote=false,line=1,start=1;
+    s=s.replace(/^\ufeff/,'').replace(/\r\n?/g,'\n');
+    for(let i=0;i<=s.length;i++){
+      let c=s[i]??'\n';
+      if(c==='"'&&quote&&s[i+1]==='"'){field+='"';i++;continue}
+      if(c==='"'&&(quote||field==='')){quote=!quote;continue}
+      if(c==='\n')line++;
+      if(!quote&&(c===sep||c==='\n')){
+        arr.push(field);field='';
+        if(arr.length>256)fail('表格列数过多');
+        if(c==='\n'){
+          if(arr.some(v=>v.trim()))rows.push({line:start,cells:arr,flags:[],notes:[],links:{}});
+          arr=[];start=line;if(rows.length>20000)fail('每张表限 2 万行');
+        }
+      }else field+=c;
+    }
+    if(quote)fail('文本引号不成对');
+    return [{name:'清单',rows,epoch:false}];
+  }
+  async function xlsx(buf){
+    const xml=zip(buf);
+    async function rels(path){
+      const f=await xml(path.replace(/([^/]+)$/, '_rels/$1.rels')),m=new Map();
+      if(f)for(const r of tags(f,'Relationship')){
+        const dest=attr(r,'Target'),external=attr(r,'TargetMode')==='External';
+        m.set(attr(r,'Id'),{target:external?dest:rel(path,dest),external,type:attr(r,'Type').split('/').pop()});
+      }return m;
+    }
+    const wb=await xml('xl/workbook.xml');if(!wb)fail('找不到 Excel 工作簿。请另存为 .xlsx。');
+    const sheets=tags(wb,'sheet'),rr=await rels('xl/workbook.xml'),out=[];
+    const ss=await xml('xl/sharedStrings.xml'),strings=ss?tags(ss,'si').map(chars):[];
+    const epoch=/^(true|1)$/i.test(attr(one(wb,'workbookPr'),'date1904'));
+    let count=0;
+    for(const sh of sheets){
+      if(['hidden','veryHidden'].includes(attr(sh,'state')))continue;
+      const item=rr.get(attr(sh,'r:id'));if(!item||item.external||item.type!=='worksheet')continue;
+      const path=item.target,doc=await xml(path);if(!doc)fail('找不到工作表');
+      const rs=await rels(path),links=new Map(),comments=new Map(),merges=[],rows=[],map=new Map();
+      const threaded=[...rs.values()].some(x=>/threadedcomment/i.test(x.type));
+      for(const r of rs.values())if(!r.external&&r.type==='comments'){
+        const cm=await xml(r.target);if(cm)for(const c of tags(cm,'comment'))comments.set(attr(c,'ref'),chars(c).trim());
+      }
+      for(const x of tags(doc,'hyperlink')){
+        const link=rs.get(attr(x,'r:id'));if(link?.external)links.set(attr(x,'ref'),link.target);
+      }
+      for(const row of tags(doc,'row')){
+        const line=Number(attr(row,'r'))||rows.length+1,cells=[],flags=[],notes=[],targets={};
+        if(attr(row,'hidden')==='1'||attr(row,'hidden')==='true')flags.push('隐藏行');
+        if(threaded)flags.push('本表含线程批注，请用 Excel 逐条复核');
+        for(const c of tags(row,'c')){
+          if(++count>280000)fail('单元格过多，请按业务拆分');
+          const ref=attr(c,'r'),col=ref?indexCol(ref):cells.length;
+          const val=one(c,'v')?.textContent||'',kind=attr(c,'t');
+          let x=kind==='s'?strings[Number(val)]??'':kind==='inlineStr'?chars(c):kind==='b'?(val==='1'?'是':'否'):(!kind||kind==='n')&&val!==''?Number(val):val;
+          if(one(c,'f')){flags.push(ref+' 为公式，请先转成值');x=''}
+          if(kind==='e')flags.push(ref+' 是错误值');
+          if(col>255){if(x!=='')fail('数据列超过 256 列，请精简工作表');continue}
+          cells[col]=x;
+          if(comments.get(ref))notes.push(ref+' '+comments.get(ref));
+          if(links.has(ref))targets[col]=links.get(ref);
+        }
+        if(cells.some(c=>String(c??'').trim())||notes.length||Object.keys(targets).length||flags.some(s=>s.includes('公式'))){
+          const obj={line,cells,notes,flags,links:targets};rows.push(obj);map.set(line,obj);
+        }
+        if(rows.length>20000)fail('单表超过 2 万行，请拆分');
+      }
+      let mergeRows=0;
+      for(const m of tags(doc,'mergeCell')){
+        const a=/^([A-Z]+)(\d+):([A-Z]+)(\d+)$/.exec(attr(m,'ref'));
+        if(!a||a[1]!==a[3])continue;
+        const col=indexCol(a[1]),from=+a[2],to=+a[4],value=map.get(from)?.cells[col];
+        if(!value||to<=from||col>255)continue;
+        if((mergeRows+=to-from)>100000)fail('合并范围太大');
+        for(let n=from+1;n<=to;n++){
+          const row=map.get(n);if(!row)continue;
+          (row.inherited??={})[col]=String(value).split(/[\r\n]/)[0].trim();
+        }
+      }
+      out.push({name:attr(sh,'name'),rows,epoch});
+    }
+    if(!out.length)fail('没有能读取的可见工作表');return out;
+  }
+  async function load(file){
+    if(file.size>24*mib)fail('文件上限 24 MB，请按批次拆分');
+    if(/\.xlsx$/i.test(file.name))return xlsx(await file.arrayBuffer());
+    if(!/\.(tsv|csv)$/i.test(file.name))fail('请另存为 .xlsx 或 UTF-8 CSV / TSV。');
+    const str=dec.decode(await file.arrayBuffer());
+    return csv(str,/\.tsv$/i.test(file.name)||str.split('\n')[0].includes('\t')?'\t':',');
+  }
+  return {load,csv,xlsx};
+})();
+module.exports = SheetReader;
+
+return module.exports;
+})({},load);
+modules["./Boundary.cjs"]=(function(module,require){
+'use strict';
+
+const Boundary=(()=>{
+ const clean=s=>String(s??'').trim();
+ const key=s=>clean(s).normalize('NFKC').replace(/[\u200b-\u200f\uFEFF\s·—《》〈〉“”‘’""、，。:：,、_]/g,'').toLowerCase();
+ const prefix=/^\s*["“]?\s*(新增[^：:\n]{0,12}|关联政策|关联图解|关联链接|已有政策|待核对)[：:]\s*/;
+ const urlre=/https?:\/\/[^\s、，。；\u4e00-\u9fff"“”<>｜]+/gi;
+ function scrub(raw){
+   try{
+     const u=new URL(raw);
+     if(!['https:','http:'].includes(u.protocol)||u.username||u.password||u.host==='')return null;
+     let removed=false;
+     for(const k of [...u.searchParams.keys()])if(/session|ticket|access_token|openid|credential|passwor|api.?key|signature|token|secret|^(key|code|auth|token|signature|sid|pass|password|secret|jwt|sk|apikey|api_key|shareid|userid|user_id|oauth|state|sso)$/i.test(k)){u.searchParams.delete(k);removed=true}
+     if(u.hash&&!/^#\d+$/.test(u.hash)){u.hash='';removed=true}
+     return {url:u.href,host:u.hostname,removed};
+   }catch{return null}
+ }
+ function parse(text,rows=null){
+   if(text.length>3000000)throw Error('请拆分至 300 万字以内。');
+   const lines=text.replace(/^\ufeff/,'').replace(/\r\n?/g,'\n').split('\n'),tasks=[],bad=[];
+   let cur=null;
+   for(const [i,row] of lines.entries()){
+     const m=row.match(prefix),s=clean(row);if(!s||s==='"'){if(cur&&cur.quote){cur.raw+='\n';if(s==='"'){cur.quote=false;cur.end=i+1}}continue}
+     if(rows||m||!cur||cur.verb==='待核对'&&cur.raw.includes('://')||(!m&&!cur.quote&&/https?:\/\//.test(s)&&cur.raw.includes('://'))){
+       cur={start:i+1,end:i+1,verb:m?m[1]:rows?.[i+1]?.verb||'待核对',raw:'',quote:s.startsWith('"')};tasks.push(cur)
+     }
+     cur.end=i+1;cur.raw+=(cur.raw?'\n':'')+(m?row.slice(m[0].length):row);
+     if(s.endsWith('"')&&s.length>1)cur.quote=false;
+   }
+   const map=new Map(),refs=[];
+   for(const task of tasks){
+     const matches=Array.from(task.raw.matchAll(urlre));let last=0;
+     if(!matches.length){bad.push('第 '+task.start+' 行找不到网址');continue}
+     for(const [idx,m] of matches.entries()){
+       const title=task.raw.slice(last,m.index).replace(/^\s*["“、，；;,]?\s*(?:\d{1,3}\s*[、.．)）]\s*)?/,'').replace(/["”]\s*$/,'').trim();
+       const line=task.start+(task.raw.slice(0,m.index).match(/\n/g)||[]).length;
+       last=m.index+m[0].length;
+       const safe=scrub(m[0]);if(!safe){bad.push('第 '+line+' 行网址异常');continue}
+       const {url,host,removed}=safe;
+       if(!map.has(url))map.set(url,{id:map.size+1,url,host,titles:[],verbs:[],refs:[],warnings:[],removed});
+       const x=map.get(url),note=/^\d{4}年\d{1,2}月根据|征求意见（未收到/.test(title);
+       const ref={...rows?.[task.start],line,from:task.start,to:task.end,pos:idx+1,total:matches.length,verb:task.verb,title,note,id:x.id};
+       if(!x.verbs.includes(task.verb))x.verbs.push(task.verb);
+       if(title&&!note&&!x.titles.includes(title))x.titles.push(title);
+       x.removed=x.removed||removed;
+       x.refs.push(ref);refs.push(ref);
+     }
+     if(task.raw.slice(last).replace(/["”\s，。、；,;]+/g,''))bad.push('第 '+task.start+' 行网址之后还有文字，请核对');
+   }
+   const records=[...map.values()];
+   for(const x of records){
+     x.title=x.titles[0]||(x.refs.some(r=>r.note)?'进展说明所附来源（非正式标题）':'缺少标题，请定位具体文章');
+     x.submit=x.verbs.includes('新增政策');
+     x.kind=x.verbs.length>1?'核对用途':x.submit?'新增候选':x.verbs[0].includes('已有')?'查找已有':x.verbs[0].includes('图解')?'图解关联':x.verbs[0].includes('相关')||x.verbs[0].includes('关联')?'关联线索':'核对用途';
+     x.list=/\/(?:index(?:_\d+)?|list|list_\d+)\.(?:s?html?|aspx|jsp)(?:[?#]|$)/i.test(x.url)&&!x.titles.length;
+     if(x.list){x.kind='列表待定位';x.warnings.push('未指定具体文章，不能抓取整页或默认首条。')}
+     if(!x.titles.length&&!x.list)x.warnings.push('缺正式标题，核对材料用途。');
+     if(x.refs.some(r=>r.note))x.warnings.push('编辑进展说明与原政策分开，请勿拼进旧文。');
+     if(x.verbs.length>1)x.warnings.push('同址有不同指令，逐项确认关联对象。');
+     if(x.titles.length>1)x.warnings.push('同一链接对应多种标题。');
+     if(x.verbs.some(v=>/新增.*已有/.test(v)))x.warnings.push('操作同时出现新增与已有，请核对原记录。');
+     if(x.removed)x.warnings.push('已去除会话或身份参数，请使用公开永久链接。');
+     if(x.host==='mp.weixin.qq.com')x.warnings.push('未读取微信原文，图文及图片需通过授权素材核对。');
+     if(/^http:/.test(x.url)||/^[0-9.]+$/.test(x.host))x.warnings.push('请确认正式 HTTPS 来源，扩展不读取该地址。');
+     if(x.kind==='图解关联')x.warnings.push('图解可能只有图片，逐张核对顺序和说明。');
+     if(!x.submit&&x.refs.some(r=>!r.item))x.warnings.push('请补充应关联的事项编号或原记录，不能从重复次数推断。');
+     if(new Set(x.refs.map(r=>r.scope).filter(Boolean)).size>1)x.warnings.push('同址对应多个采集范围，请按事项分别审核，不能共用同一份正文结论。');
+   }
+   const m=new Map();
+   for(const r of records){if(!r.titles.length)continue;const k=key(r.title);if(!m.has(k))m.set(k,[]);m.get(k).push(r)}
+   for(const xs of m.values())if(xs.length>1)for(const x of xs)x.warnings.push('存在同名异址，核对版本。');
+   return {tasks:tasks.length,refs,records,bad,multi:tasks.filter(t=>(t.raw.match(urlre)||[]).length>1).length}
+ }
+ function fromSheet(sheet){
+   const re=/^(?:链接|链接地址|来源网址|网址|原文链接|文章链接|url)$/i, find=(arr,regex)=>arr.findIndex(x=>regex.test(clean(x)));
+   const h=sheet.rows.findIndex(r=>find(r.cells,re)>=0);
+   if(h<0)throw Error('请提供含“链接”列的工作表。');
+   const head=sheet.rows[h].cells,u=find(head,re),t=find(head,/^(标题|文章标题|推送标题|政策名称|名称)$/),v=find(head,/^(指令|操作|操作类型|用途|类型)$/);
+   const lines=[],notes=[],rows={};
+   const cols={item:/^(?:事项|问题|咨询|记录)(?:id|编号|编码)$/i,scope:/^(?:采集范围|正文范围|采集对象)$/,unit:/^所在单位$/,channel:/^(?:发布到|目标栏目)$/,module:/^(?:模块|目标模块)$/,origin:/^原文行号$/,ordinal:/^链接序位$/,originalId:/^来源编号$/,existing:/^已有记录编号$/,comments:/^核对备注$/};
+   const positions=Object.entries(cols).map(([k,re])=>[k,find(head,re)]);
+   for(const row of sheet.rows.slice(h+1)){
+     if(!row.line||row.line>100000)throw Error('行号超限，请拆分工作表');
+     const text=clean(row.cells[u]),target=clean(row.links[u]);
+     const url=target||text;
+     if(row.flags.length||row.notes.length)notes.push('第 '+row.line+' 行有批注、公式或隐藏内容，回表核对。');
+     if(target&&/^https?:\/\//i.test(text)&&target!==text)notes.push('第 '+row.line+' 行显示地址与超链接不同。');
+     if(!url&&!clean(row.cells[t]))continue;
+     const v0=clean(row.cells[v])||'待核对',title=clean(row.cells[t]);
+     rows[row.line]={verb:v0,...Object.fromEntries(positions.map(([k,n])=>[k,clean(row.cells[n])]))};
+     const line=(prefix.test(url)?url:title+' '+url).replace(/[\r\n]+/g,' ');
+     lines[row.line-1]=line
+   }
+   const z=parse(lines.join('\n'),rows);z.bad.push(...notes);return z;
+ }
+ function classify(raw,expected=''){
+   const blocks=raw.filter(x=>x&&clean(x.text)).map(x=>({...x,text:clean(x.text)}));
+   if(!blocks.length||blocks.length>3500||blocks.reduce((a,x)=>a+x.text.length,0)>350000)throw Error('内容为空或过长，请先选定一篇完整文章。');
+   const wanted=key(expected);let started=false,tail=false,foundTitle=false;
+   let warnings=[],pending=[];
+   let sawDate=false,postSection=false,lastTitle='';
+   for(const [i,b] of blocks.entries()){
+     const s=b.text, k=key(s),same=wanted&&k===wanted;
+     let role='body',why='正文范围内的连续内容';
+     const begin=/^(各|致|有关单位|各有关|为贯彻|为进一步|根据|[一二三四五六七八九十]+[、.．]|第[一二三四五六七八九十百零0-9]+[条章节]|[（(][一二三四五六七八九十]+[）)])/.test(s);
+     const stamp=/^(?:19|20)\d{2}\s*[年.\/-]\s*\d{1,2}\s*[月.\/-]\s*\d{1,2}\s*日?$/.test(s);
+     const end=/^(?:相关稿件|相关阅读|相关推荐|延伸阅读|相关新闻|相关规则|规则变迁|上一篇|下一篇|更多新闻|网民留言|返回规则目录|返回上一页|阅读原文|分享|分享到|打印本页|关闭窗口|返回首页|在看|点赞|写留言|版权(?:所有)?)(?:[：:\s>》»]|$)|^(?:©|备案号|主办单位[：:]|技术支持单位[：:])/.test(s);
+     const meta=/^(?:索引号|公开类别|发文日期|发布日期|发布时间|发布机构|发布机关|信息来源|消息来源|来源|作者|编辑|浏览次数|访问量|索取号|字体大小|文件编号|发文文号|信息分类)[：:\s|]/.test(s);
+     const docno=/^.{0,12}[〔\[【]\d{4}[〕\]】]\s*\d+\s*号$/.test(s);
+     const linkFile=b.kind==='file'||/\.(pdf|docx?|xlsx?|pptx?|zip|rar)(?:\s|$|[?#）)])/i.test(s)||/^(点击查看文件下载|附件下载|文件下载|查阅全文|正文下载)$/.test(s);
+     const isPic=['image','video','media'].includes(b.kind);
+     const isSupplement=/^(附件|附表|附录|附[：:]|材料下载|下载附件|附[一二三四五六七八九十\d]+[\s：:])/.test(s);
+     const special=/^[(（]?此页无正文|^[(（]?以下无正文/.test(s);
+     if(b.kind==='pagination'){role='review';why='可能分页，逐页核实全文后再排除提示'}
+     else if(b.zone==='chrome'){role='drop';why='导航、侧栏或页脚区域，检查是否误排正文'}
+     else if(linkFile){role='file';why='下载或附件线索，单独核文件和正文引用'}
+     else if(isPic){role='media';why='保留原位置，人工核对图文、视频或二维码用途'}
+     else if((same||b.kind==='h1')&&!started&&!tail){role='title';why=foundTitle?'重复标题，不在正文重复录入':'标题单独映射';foundTitle=true;lastTitle=s}
+     else if(!started&&(/^(当前位置|首页[ >›》]|您现在的位置|热门搜索|扫一扫|打印|返回首页|无障碍|收藏|字号|字体[：: ])/i.test(s)||/^(政策原文|分类标签|受理服务|扶持力度|申报程序|提交材料|申报条件)$/.test(s))){role='drop';why='页头或栏目导航候选'}
+     else if(end||/^[〔【\[(（]?\s*返回\s*[〕】\])）]?$/.test(s)){role='drop';why='页面功能或相关推荐，检查下方内容';if(started)tail=true}
+     else if(tail){role='review';why='疑似正文结尾之后仍有内容，不能直接丢弃'}
+     else if(special){role='review';why='版式提示不能用作终点，向后检查落款'}
+     else if(meta){role=started?'review':'meta';why=started?'文中出现来源或编辑信息，核实是否属于原文':'元数据与内文分开，核对文号、来源或日期'}
+     else if(isSupplement){role='review';why='附件可能是正文内嵌全文，也可能只是附件名。逐项判断'}
+     else if(!started&&stamp&&!docno){role='review';why='文前独立日期，核对是否为原文组成部分'}
+     else if(!started&&!begin&&!docno&&!foundTitle&&b.kind!=='table'){
+       role='review';why='没有可靠的标题或开篇信号，需手动标记';
+     }else if(sawDate&&!postSection&&!stamp){
+       postSection=true;role='review';why='落款后仍有内容。请分辨附文、联系人和页尾，不能只按日期截断';
+     }else{
+       started=true;
+       if(stamp){sawDate=true;why='落款日期，与网页发布时间分开，不在这里截断'}
+       else if(sawDate||isSupplement){postSection=true;why='落款后的内容，核对正式附文或联系方式'}
+       if(docno)why='公文文号，保留一次';
+       if(b.kind==='table')why='表格按整体保留，核对列、表头及合并关系';
+       if(/^(联系人|咨询电话|技术支持|政策咨询|监督电话)/.test(s))why='可能是文章专用联系方式，不能按网站页脚删除';
+     }
+     if(b.kind==='link'&&role==='body'){role='review';why='正文内含链接，保留文字并核实目标'}
+     b.why=why;b.role=b.initial=role;b.no=i+1;
+     if(role==='review')pending.push(i);
+   }
+   if(!foundTitle&&wanted)warnings.push('未从素材中核实完整标题，需与清单逐字比对。');
+   if(lastTitle&&wanted&&key(lastTitle)!==wanted)warnings.push('来源页标题与目标标题不同，请核对文件版本。');
+   if(postSection)warnings.push('落款之后还有内容，请逐段检查附文、联系人和落款。');
+   if(!blocks.some(b=>b.role==='body'))warnings.push('未识别到可靠正文，请检查图解、列表页、动态加载或单独文件。');
+   if(!tail)warnings.push('未识别到明确页尾，人工确认最后一段和下方附件。');
+   if(blocks.some(b=>b.kind==='table'))warnings.push('检查表头、跨行跨列及单元格内容。仅有文字时须对照原表。');
+   if(blocks.some(b=>b.kind==='media'||b.kind==='image'||b.kind==='video'))warnings.push('媒体按原位标记。核对每张图片或改判排除，视频需另行处理。');
+   if(blocks.some(b=>b.links))warnings.push('含引用或可点击文字，目标网址和附件需逐项回看。');
+   if(blocks.some(b=>/详见附件|见附件|参见附件/.test(b.text))&&!blocks.some(b=>b.role==='file'))warnings.push('正文提到附件但未提取到独立文件，请核查遗漏。');
+   return {blocks,warnings}
+ }
+ function plain(s){return clean(s).split(/\r?\n/).filter(l=>l.trim()).map(text=>({kind:'text',text}))}
+ return {parse,fromSheet,clean,key,classify,scrub,plain}
+})();
+module.exports = Boundary;
+
+return module.exports;
+})({},load);
+modules["./Batch.cjs"]=(function(module,require){
+'use strict';
+const Boundary = require('./Boundary.cjs');
+const Batch=(()=>{
+ const t=s=>String(s??'').trim(), key=s=>t(s).normalize('NFKC').toLowerCase().replace(/[\s*＊：:\u200b]/g,'');
+ const header={
+  name:'标题|名称|资讯标题|新闻标题|稿件标题|咨询标题|问题标题|事项名称|title|企业名称|申请项目名称|推送标题|文章标题|政策名称|事项标题|服务事项名称|单位名称|项目名称|机构名称|综合体名称|姓名',
+  item:'事项编号|事项ID|编号|咨询编号|问题编号|业务编号|序号|序号No.|记录编号|ID',verb:'指令|用途|操作类型|操作|任务类型',
+  url:'链接|原文链接|原文网址|文章链接|外网原文|原文地址|来源网址|网址|URL',link:'跳转链接|跳转地址|链接地址',
+  body:'文章内容|内容正文|候选正文|正文|正文内容|正文文本|文章正文|资讯内容|正文内容文本|body|article body',scope:'采集范围|正文范围',kind:'录入场景|场景|录入方式',mod:'目标模块|模块',
+  origin:'原文行号|原始行号',trace:'来源编号|引用原行|引用次数|候选组号',pos:'链接序位',file:'附件|附件清单|文档附件|上传附件|附件路径|附件名|附件文件名|文件名|照片|封面|图片|封面图|附件文件|封面文件名|封面/附件',
+  note:'备注|注意事项|核对备注|说明|批注|审核备注|录入要求',existing:'已有记录编号|后台编号|原记录编号'
+ };
+ const is=(h,k)=>header[k].split('|').some(v=>key(v)===key(h));
+ const sensitive=/口令|密码|票据|密钥|验证码|令牌|身份证号|银行卡号|账号密码|password|authorization|sessionid|cookie|secret|token|api[ _-]?key|access[ _-]?key|passwd|private[ _-]?key/i;
+ const clean=s=>t(s).replace(/https?:\/\/[^\s、，。；<>"“”]+/gi,u=>Boundary.scrub(u)?.url||'〔无效地址〕');
+ const splitFiles=s=>t(s).split(/[;；|\r\n]+/).map(v=>v.trim().normalize('NFC')).filter(v=>v&&!/^(?:-|无|暂无|无附件)$/.test(v));
+ function day(v,epoch){
+  if(typeof v==='number'&&v>10000&&v<100000){const d=new Date((v-(epoch?24107:25569))*86400000);return d.toISOString().slice(0,v%1?19:10).replace('T',' ')}
+  return t(v)
+ }
+ function canonicalAction(verb,scope,hasUrl){
+  if(/删除|取消|撤回|更新|修改|覆盖|下架|已有新政|暂缓|待核|暂停|不发布/.test(verb))return '人工核对';
+  if(/图解/.test(verb+scope))return '图解核对';
+  if(/已有|关联|相关|仅链接/.test(verb+scope))return '查找关联';
+  if(!verb)return hasUrl?'采集待核':'表单核对';
+  return /^(?:新建|新增|添加|录入|导入)(?:政策|文章|记录|资讯|事项|表单)?$/.test(verb)?'新增候选':'人工核对'
+ }
+ function instructions(text){
+  const x=Boundary.parse(text);
+  if(x.bad.length)throw Error(x.bad.slice(0,4).join('；')+'。请整理不明确的行后重试。');
+  const rows=[{line:1,cells:['原文行号','链接序位','操作类型','标题','原文链接','备注']}];
+  for(const r of x.refs){
+   const src=x.records[r.id-1];
+   rows.push({line:rows.length+1,cells:[r.line,r.pos,r.verb,r.note?'':r.title,src.url,[r.note?r.title:'',src.removed?'网址已脱敏，请核实永久链接':''].filter(Boolean).join(' / ')]});
+  }
+  return {name:'文本指令',rows};
+ }
+ function analyze(sheet,options={}){
+  const mode=options.mode||'auto',first=Number(options.header||0);
+  if(!['auto','form','article'].includes(mode))throw Error('模式只支持 auto、form、article');
+  const hi=sheet.rows.findIndex(r=>first?r.line===first:options.identity?r.cells.some(v=>key(v)===key(options.identity)):r.cells.some(h=>is(h,'url')||is(h,'name'))||r.cells.filter(v=>t(v)).length>=2&&r.cells.some(h=>is(h,'file')||is(h,'item')));
+  if(hi<0)throw Error('未识别表头，请指定表头行号。');
+  const h=Array.from(sheet.rows[hi].cells,t),names=h.filter(Boolean).map(key);
+  if(names.length!==new Set(names).size)throw Error('表头同名，先区分对应列。');
+  const pos=Object.fromEntries(Object.keys(header).map(k=>[k,h.findIndex(x=>is(x,k))]));
+  if(options.identity){
+   const index=h.findIndex(v=>key(v)===key(options.identity));
+   if(index<0||sensitive.test(h[index])||['verb','url','scope','kind','existing','origin','trace','pos','mod','note','file','item','body'].some(k=>is(h[index],k)))throw Error('主标识必须是表中普通可见名称列');
+   pos.name=index
+  }
+  const jobs=[];
+  for(const row of sheet.rows.slice(hi+1)){
+   const cells=row.cells, links=row.links||{},get=k=>t(cells[pos[k]]),flags=[...(row.flags||[])],files=[],fields=[],notes=(row.notes||[]).map(clean);
+   if(!cells.some(v=>t(v))&&!flags.length&&!notes.length&&!Object.keys(links).length)continue;
+   for(const [i,raw] of Array.from(cells).entries()){
+    const label=h[i],v=t(raw);if(!v&&!links[i])continue;
+    if(!label){flags.push('有内容的列缺表头');continue}
+    if(sensitive.test(label)){flags.push('已忽略敏感字段');continue}
+    if(is(label,'file')){if(links[i]||/^https?:\/\//i.test(v))flags.push('附件为网址，人工核原件');else files.push(...splitFiles(v));continue}
+    if(is(label,'note')){notes.push(clean(v));continue}
+    if(['url','verb','scope','kind','existing','origin','trace','pos','mod','item'].some(k=>is(label,k)))continue;
+    let value=/日期|发布时间|推送时间/.test(label)?day(raw,sheet.epoch):v;
+    if(links[i]&&is(label,'link'))value=links[i];
+    if(value)fields.push([label,clean(value)]);
+    if(/^\s*[=@+]/.test(value))flags.push(label+' 有特殊前缀，需核原表');
+   }
+   if(notes.some(s=>/暂缓|暂不|不发|先不|删除|不上传|不要|不上线/.test(s)))flags.push('备注要求暂缓，核对原表');
+   if(notes.length)flags.push('含备注或批注');
+   const titleLink=pos.name>=0&&links[pos.name]&&!t(cells[pos.url])&&!links[pos.url]&&mode!=='form'&&!/表单|结构化/.test(get('kind'));
+   const lpos=titleLink?pos.name:pos.url<0&&mode==='article'?pos.link:pos.url;
+   if(titleLink)flags.push('从标题的超链接取得来源，请确认采集用途');
+   const raw=t(cells[lpos]),dest=t(links[lpos]),title=clean(get('name')),verb=clean(get('verb')),scope=clean(get('scope'));
+   if(dest&&/^https?:\/\//i.test(raw)&&raw!==dest)flags.push('显示网址与实际超链接不一致');
+   if(h.filter(q=>is(q,'url')).length>1)flags.push('多列来源网址，仅按第一列解析，请确认');
+   const source=dest||raw;
+   const inline=get('kind'),kind=mode!=='auto'?mode:/表单|结构化/.test(inline)?'form':/文章|采集|政策|图解/.test(inline)||source||get('body')||scope||/政策|相关|图解|文章|资讯/.test(verb)?'article':'form';
+   if(inline&&!/^(表单|结构化|文章|采集|政策|图解|普通表单|文章链接)$/.test(inline))flags.push('录入场景待确认');
+   const singleAddress=/^https?:\/\/[^\s、，。；<>"“”｜|]+$/i.test(source)&&(source.match(/https?:\/\//gi)||[]).length===1;
+   const matches=singleAddress?[source]:Array.from(source.matchAll(/https?:\/\/[^\s、，。；;<>"“”｜|\u4e00-\u9fff]+/gi),m=>m[0]);
+   if(source&&!matches.length)flags.push('来源地址无效，核对原始链接');
+   if(matches.length>1)flags.push('同一行有多个网址，分别确认目标及标题');
+   if(matches.length===1&&source!==matches[0])flags.push('网址列混有其他文字，核对完整地址');
+   if(cells.some((q,k)=>t(q)&&is(h[k],'file')&&/封面|图片|照片/.test(h[k])))flags.push('封面或照片需核对独立上传入口');
+   if(!title)flags.push('缺少名称或文章标题');
+   if(!fields.length&&kind==='form')flags.push('无可映射字段，请检查表头');
+   if(files.length!==new Set(files).size)flags.push('同一行附件重复');
+   if(row.inherited&&Object.keys(row.inherited).length)flags.push('检查合并单元格，未沿用上一行值');
+   for(const [m,u] of (matches.length?matches:['']).entries()){
+    const f=flags.slice(),safe=Boundary.scrub(u),url=safe?.url||'',module=clean(get('mod')||options.module||'');
+    if(u&&!url)f.push('来源网址含身份信息或格式有误');
+    if(safe?.removed)f.push('已移除会话参数或片段，请核对永久链接');
+    if(url&&!/^https:/.test(url))f.push('需核对 HTTPS 正式来源');
+    if(url&&(/^(?:localhost|[\d.]+|\[.*\])$/i.test(safe.host)||/\.(local|internal)$/i.test(safe.host)))f.push('非普通公开来源，请核对访问范围');
+    const list=!!url&&/\/(?:index|list|category)(?:[_-]\d+)?\.(?:aspx|html?|shtml|jsp)(?:$|[?#])/i.test(url);
+    if(list)f.push('疑似列表页，请提供目标详情页');
+    const action=canonicalAction(verb,scope,kind==='article');
+    if(kind==='article'&&!url&&!get('body'))f.push('缺原文链接或正文');
+    if(kind==='article'&&!verb)f.push('采集用途未定，不按新增处理');
+    if(action==='人工核对')f.push('操作指令须人工确认');
+    if(/关联|图解/.test(action)&&!get('item'))f.push('关联事项编号缺失');
+    if(get('existing'))f.push('已提供后台编号，先核已有记录');
+    if(!module)f.push('目标模块待确认');
+    const body=get('body');
+    const j={id:jobs.length+1,line:row.line,origin:clean(get('origin'))||String(row.line),pos:clean(get('pos'))||String(m+1),item:clean(get('item')),module,kind,action,scope,verb,title,url,fields,notes,files,existing:clean(get('existing')),flags:f,list,review:null,remark:'',checked:false};
+    if(body&&kind==='article')j.review=classify(Boundary.plain(clean(body)),title,'Excel 正文');
+    jobs.push(j);
+    if(jobs.length>30000)throw Error('超过 3 万条，请拆分批次。')
+   }
+  }
+  if(!jobs.length)throw Error('表头下没有可处理的记录。');
+  const sources=new Map(),titles=new Map(),ids=new Map();
+  for(const j of jobs){
+   for(const [idx,k] of [[titles,key(j.title)],[ids,key(j.item)],[sources,j.url]])if(k){
+    if(!idx.has(k))idx.set(k,{id:idx.size+1,jobs:[]});idx.get(k).jobs.push(j);
+   }
+  }
+  for(const j of jobs){
+   const g=sources.get(j.url);
+   j.source=g?'S'+String(g.id).padStart(4,'0'):'';
+   j.count=g?.jobs.length||0;
+   if(g&&j.count>1)j.flags.push('网址重复引用 '+j.count+' 次，保留每项用途');
+   if(j.title&&titles.get(key(j.title))?.jobs.length>1)j.flags.push('同标题，核对版本及已有记录');
+   if(j.item&&ids.get(key(j.item))?.jobs.length>1)j.flags.push('编号重复，确认多项关联或重复录入');
+   j.flags=[...new Set(j.flags)];
+  }
+  const columns=h.filter(x=>x&&!sensitive.test(x)&&!['verb','scope','kind','existing','origin','trace','pos','mod','item','note'].some(k=>is(x,k))).map(x=>is(x,'file')?'附件清单':is(x,'url')?'原文链接':x);
+  return {format:'excel-cms-1',sheet:sheet.name,header:sheet.rows[hi].line,columns:[...new Set(columns)],jobs}
+ }
+ function classify(raw,title,method){
+  const rev=Boundary.classify(raw,title);
+  for(const b of rev.blocks)if(b.kind==='h1'&&b.role==='body'){b.role=b.initial='review';b.why='出现另一处主标题，检查是否相邻文章或附文'}
+  const heads=rev.blocks.filter(b=>b.role==='title');
+  if(heads.length>1)rev.warnings.push('出现多个标题，检查是否混有其他文章。');
+  if(!heads.length)rev.warnings.push('粘贴素材缺少明确主标题。');
+  if(raw.some(b=>/^(?:上一页|下一页|全文共|第\s*\d+\s*页)/.test(b.text)))rev.warnings.push('可能分页，请逐页核对并去除重叠段。');
+  return {...rev,method}
+ }
+ function index(files){
+  const idx=new Map();
+  for(const f of files){
+   const p=t(f.path).normalize('NFC').replace(/\\/g,'/');
+   if(!p||p.split('/').some(q=>q.startsWith('.')))continue;
+   for(const k of new Set([p,p.split('/').pop()])){
+    if(!idx.has(k))idx.set(k,[]);idx.get(k).push(f);
+   }
+  }return idx
+ }
+ function files(batch,idx=null){
+  for(const j of batch.jobs){
+   j.attachments=j.files.map(name=>{
+    const invalid=/[\\:\x00]|^\//.test(name)||name.split('/').some(s=>!s||s.startsWith('.'));
+    const hits=idx?.get(name)||[],f=hits.length===1?hits[0]:null;
+    let state=invalid?'路径异常':!idx?'尚未选目录':!hits.length?'缺件':!f?'同名多份':!(f.size>0)?'空文件':'名称匹配';
+    return {name,state,size:invalid?null:(f?.size??null)}
+   })
+  }
+  return batch
+ }
+ function pending(j){
+  const p=[...j.flags];
+  for(const a of j.attachments||[])if(a.state!=='名称匹配')p.push(a.name+' '+a.state);
+  if(j.kind==='article'&&!/关联|图解/.test(j.action)){
+    if(!j.review)p.push('待获取正文');
+    else if(!j.review.blocks.some(b=>b.role==='body'))p.push('没有可确认的正文');
+    else if(j.review.blocks.some(b=>b.role==='review'))p.push('含待核段落');
+  }
+  if(j.review?.blocks.some(b=>['file','media'].includes(b.role)))p.push('另核附件和媒体');
+  return [...new Set(p)]
+ }
+ function matrix(j,labels){
+  const groups=[['标题','文章标题','推送标题'],['名称','机构名称','服务事项名称','事项标题'],['业务专区','业务类型'],['内容类别','推文类型'],['正文','正文内容','文章内容'],['分类','服务分类','类型']];
+  const pairs=j.fields.slice();
+  if(j.url)pairs.push(['来源网址',j.url]);
+  return pairs.map(([label,v])=>{
+   const aliases=!j.url||label!=='来源网址'?groups.find(a=>a.includes(label))||[label]:['来源网址','外网原文'];
+   const hits=labels.filter(x=>aliases.some(a=>key(a)===key(x)));
+   return [label,hits.length===1?hits[0]:hits.length?'同名待核':'手动核对',v]
+  })
+ }
+ function table(rows){return '\ufeff'+rows.map(r=>r.map(v=>{let s=String(v??'');if(/^[\x00-\x20\s]*[=+\-@＝＋－＠]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}).join(',')).join('\r\n')}
+ function csv(b,headers=[],values=()=>[]){
+  return table([['任务号','工作表','表格行','原文行号','链接序位','事项编号','目标模块','操作类型','处理建议','采集范围','标题','来源编号','原文链接','引用次数','附件核对','核对提示','正文起点','正文终点','复核记录','处理备注','已有记录编号',...headers],...b.jobs.map(j=>{
+   const blocks=j.review?.blocks.filter(x=>x.role==='body')||[];
+   return [j.id,b.sheet,j.line,j.origin,j.pos,j.item,j.module,j.verb,j.action,j.scope,j.title,j.source,j.url,j.count,j.attachments.map(x=>x.name+' '+x.state).join(' / '),pending(j).join(' / '),blocks[0]?.text.slice(0,100),blocks.at(-1)?.text.slice(-100),j.checked?'已人工查看':'待查看',j.remark,j.existing,...values(j)]
+  })])
+ }
+ function sourceCsv(b){
+  const m=new Map();
+  for(const j of b.jobs)if(j.source){
+   if(!m.has(j.source))m.set(j.source,[j.source,j.url,j.title,j.count,new Set(),new Set(),new Set()]);
+   const a=m.get(j.source);a[4].add(j.action);a[5].add(j.scope);a[6].add(j.origin)
+  }
+  return table([['来源编号','原文链接','首条标题','引用次数','处理建议','采集范围','原文行号'],...[...m.values()].map(a=>a.map(v=>v instanceof Set?[...v].filter(Boolean).join('、'):v))])
+ }
+function validate(b){
+ const roles={body:1,meta:1,title:1,drop:1,file:1,media:1,review:1};
+ const all=new Set();
+ const bad=()=>{throw Error('请选择本版的 batch.json 或“采编复核进度”文件')},string=s=>typeof s==='string',arr=a=>Array.isArray(a)&&a.every(string);
+ if(b?.format!=='excel-cms-1'||(b.columns!=null&&!arr(b.columns))||!string(b.sheet)||!Array.isArray(b.jobs)||!b.jobs.length||b.jobs.length>30000)bad();
+ for(const j of b.jobs){
+  if(!j||![j.url,j.title,j.item,j.module,j.source,j.origin,j.remark,j.kind,j.action,j.pos,j.scope,j.verb].every(string)||!['article','form'].includes(j.kind)||!Number.isSafeInteger(j.line)||!arr(j.flags)||!arr(j.notes)||!arr(j.files)||!Array.isArray(j.fields)||!j.fields.every(p=>arr(p)&&p.length===2)||!Array.isArray(j.attachments)||j.attachments.some(a=>!string(a?.name)||!string(a.state)))bad();
+  if(!Number.isSafeInteger(j.id)||j.id<1||all.has(j.id)||!string(j.existing)||!Number.isSafeInteger(j.count))bad();
+  all.add(j.id);
+  if(j.url&&Boundary.scrub(j.url)?.url!==j.url)bad();
+  if(typeof j.list!=='boolean' || j.count<0 || j.line<1 || !/^([S]\d+)?$/.test(j.source))bad();
+  if(j.review){
+   const m=j.review;
+   if(!string(m.method)||!arr(m.warnings)||!Array.isArray(m.blocks)||m.blocks.length>3500||m.blocks.some((p,i)=>p?.no!==i+1||!Object.hasOwn(roles,p.role)||!Object.hasOwn(roles,p.initial)||!string(p.text)||!string(p.why)||(p.links&&!arr(p.links))))bad()
+  }
+  j.checked=j.checked===true
+ }
+ return b
+}
+ return {canonicalAction,validate,instructions,analyze,files,index,pending,classify,table,csv,sourceCsv,matrix,clean}
+})();
+module.exports = Batch;
+
+return module.exports;
+})({},load);
+modules["./Mapping.cjs"]=(function(module,require){
+'use strict';
+const Batch = require('./Batch.cjs');
+const Mapping=(()=>{
+ const norm=s=>String(s??'').normalize('NFKC').toLowerCase().replace(/[\s*＊：:()（）_\-]/g,'');
+ const text=(s,n=64)=>{if(typeof s!=='string'||!s.trim()||s.length>n||/[\u0000-\u001f<>]|https?:\/\/|[?&]\w+=/.test(s))throw Error('字段或模块名称异常，请仅提供简短可见标签');return s.trim()};
+ const match=(s,group)=>group.some(q=>norm(q)===norm(s));
+ const sensitive=/密码|口令|账号密码|登录|证件号码|身份证号|银行卡|验证码|凭据|密钥|令牌|password|passwd|cookie|token|secret|sessionid|authorization|api[ _-]?key|access[ _-]?key|private[ _-]?key/i;
+ const blocked=/^id$|记录编号|唯一标识|系统编号|审核|审批|删除|状态|发布开关|立即发布|是否发布|是否上架|权限|角色|支付|财务账号|密码|登录|密钥|凭据|访问令牌|验证码|^是否公开$|自动发布|^发布状态$|^上线|^下架|^上架|^发布设置|^审核|^启用|^状态|publish|password|authenticat|approv|submit|delete|permission|account|^status$|^role$|^pin$|系统生成|内网地址|站内(链接|地址)|权重|置顶|文章模板|^模板$|^编辑$|^抄送|^链接地址$|^操作$|^发布时间$|^发布时刻$|^发布人$|^创建时间$|更新时间|自动编号|^发布$|^保存$|^提交$/i;
+ const excluded=/^(操作类型|用途|操作|指令|事项编号|原文行号|链接序位|来源编号|已有记录编号|工作表|采集范围|目标模块|模块|录入场景|备注|核对备注|账号|复核记录|审核备注)$/;
+ const types='text textarea select richtext date datetime number url file checkbox radio email tel multi unknown'.split(' ');
+ const names={text:'单行',textarea:'多行',select:'下拉',richtext:'富文本',date:'日期',datetime:'日期时间',number:'数值',url:'网址',file:'文件',checkbox:'复选',radio:'单选',email:'邮箱',tel:'电话',multi:'多选',unknown:'待确认'};
+ const urlNames=['原文链接','原文网址','来源网址','外网原文','链接','网址','URL','文章链接','原文地址','出处链接'];
+ const fileNames=['文件','附件','上传附件','附件路径','附件名','文件名','文档附件','文章附件','附件清单','附件上传','上传文件','文档上传','附件文件名','附件文件'];
+ const bodyNames=['正文','文章正文','body','article body','正文内容','文章内容','内容正文','候选正文','正文文本','正文内容文本','资讯内容'];
+ const colURL='原文链接',colFile='附件清单',colBody='候选正文';
+ const common=[
+  ['标题','文章标题','推送标题','资讯标题','政策名称','稿件标题','新闻标题','title','咨询标题','问题标题','文稿标题','标题名称'],
+  bodyNames,urlNames,fileNames,['文章摘要','简介摘要','摘要','内容摘要','summary','摘要内容'],
+  ['消息来源','文章来源','信息来源','来源单位','来源机构','发文机构','发布机构'],
+  ['业务类型','业务专区','业务分类','业务类型专区'],
+  ['内容类别','推文类型','文章类别','文章类型'],
+  ['发布到','发布栏目','目标栏目','所属栏目','栏目名称'],
+  ['所在单位','填报单位','报送单位'],
+  ['联系人','联系人员','联络人'],['联系电话','联系方式','联系人电话','电话','联系电话号码'],
+  ['服务地址','地址','详细地址','办公地址'],['服务事项名称','事项名称','事项标题'],
+  ['服务分类','类型','事项类别','服务类别'],['电子邮箱','邮箱','Email'],
+  ['单位名称','机构名称','组织名称','企业名称','单位全称','机构全称','company name'],['咨询内容','问题描述','咨询问题','问题内容'],['回复内容','解答内容','答复内容','答复意见'],['项目名称','项目全称','申请项目名称','project name'],['负责人','项目负责人','负责人姓名'],['所属地区','所在地区','所属区域'],['受理部门','承办部门'],['开始日期','起始日期'],['截止日期','结束日期'],['服务简介','服务介绍','服务说明'],['跳转地址','跳转链接'],['项目简介','项目介绍'],
+  ['邮政编码','邮编'],['服务时间','办事时间','开放时间'],['所属区县','区县','行政区']
+ ];
+ const actionSet=['添加','新增','保存','保存草稿','存为草稿','暂存','暂存草稿','保存为草稿','保存并发布','保存并上架','保存并提交','发布','提交','提交审核','确定','确认','上架','删除','预览','返回','关闭'];
+ function snapshot(raw){
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('未取得可识别的表单结构');
+  const address=new URL(raw.site);if(address.protocol!=='https:'||address.username||address.password)throw Error('请输入 HTTPS 站点，不含登录信息');
+  if(!Array.isArray(raw.fields)||raw.fields.length<1||raw.fields.length>240)throw Error('需提供 1 至 240 个可见字段');
+  const fields=[];
+  for(const v of raw.fields){
+   if(!v||typeof v.label!=='string'||sensitive.test(v.label)||v.type==='password'||v.type==='hidden')continue;
+   const label=text(v.label.replace(/^[*＊\s]+|[:：*＊\s]+$/g,''));
+   let type=String(v.type||'unknown').toLowerCase();
+   if(type==='select-one')type='select';if(type==='select-multiple')type='multi';
+   if(type==='datetime-local')type='datetime';if(/ewebeditor|富文本|contenteditable/i.test(type))type='richtext';
+   if(!types.includes(type))type='unknown';
+   const f={id:'F'+String(fields.length+1).padStart(3,'0'),label,type,required:v.required===true||/[*＊]/.test(v.label),readOnly:v.readOnly===true||v.disabled===true};
+   if(Number.isInteger(v.maxLength)&&v.maxLength>0&&v.maxLength<=1000000)f.maxLength=v.maxLength;
+   if(['select','radio','multi'].includes(type)&&Number.isSafeInteger(v.optionCount)&&v.optionCount>=0)f.optionCount=v.optionCount;
+   if(v.section)f.section=text(v.section);
+   if(v.anchor&&/^[A-Za-z0-9_$.:/-]{1,120}$/.test(v.anchor)&&!sensitive.test(v.anchor))f.anchor=v.anchor;
+   if(v.widget&&['eWebEditor','TinyMCE','CKEditor','UEditor','设计区','ARIA','原生','框架'].includes(v.widget))f.widget=v.widget;
+   if(v.via&&['label','aria','group','cell','placeholder','editor','name'].includes(v.via))f.via=v.via;
+   if(['select','radio','multi','checkbox'].includes(type)&&Array.isArray(v.options)){
+    if(v.options.length>500||v.options.some(o=>typeof o!=='string'||o.length>120||/[\u0000-\u001f<>]|https?:\/\//i.test(o)))throw Error('选项过多或标签异常，请缩小范围');
+    f.options=v.options.map(x=>x.trim());f.optionCount=f.options.length;
+    f.unavailable=f.options.map((_,i)=>!!v.unavailable?.[i]);
+   }
+   if(type==='file'){f.multiple=v.multiple===true;f.accept=typeof v.accept==='string'&&/^[\w.+*\/,\s-]{0,260}$/.test(v.accept)?v.accept.trim():''}
+   if(['number','date','datetime'].includes(type))for(const k of ['min','max','step'])if(v[k]&&/^[\d:T.\-]{1,32}$|^any$/.test(String(v[k])))f[k]=String(v[k]);
+   fields.push(f)
+  }
+  if(!fields.length)throw Error('没有适合核对的字段。');
+  const has=(...choices)=>fields.some(f=>match(f.label,choices));
+  const news=has('所在单位')&&has('发布到')&&has('文章标题','资讯标题')&&has('文章内容','资讯内容','来源网址');
+  const pushForm=has('业务类型','业务专区')&&has('推文类型','内容类别')&&has('文章标题','标题')&&has('外网原文','文章内容');
+  const english=news&&/^(?:添加|新增|新建|创建|修改|编辑)英文资讯$/.test(raw.heading||'');
+  const profile=english&&!pushForm?'英文资讯':news&&pushForm?'多个模块特征':news?'资讯管理':pushForm?'内容推送':'通用表单';
+
+  const actions=[...new Set((Array.isArray(raw.actions)?raw.actions:[]).filter(s=>actionSet.includes(s)))].sort();
+  const page=['add','edit','unknown'].includes(raw.page)?raw.page:'unknown';
+  const heading=raw.heading&&/^(添加|新建|新增|创建|编辑|修改)[\u4e00-\u9fffA-Za-z0-9 ]{0,17}$/.test(raw.heading)?text(raw.heading):'';
+  const derived=heading.replace(/^(?:添加|新建|新增|创建|编辑|修改)/,'').trim();
+  const module=raw.module?text(raw.module):['资讯管理','英文资讯','内容推送'].includes(profile)?profile:derived&&!/^(?:表单|记录|信息|内容|数据|页面)$/.test(derived)?derived:'未命名模块';
+  const route=typeof raw.route==='string'&&/^\/[a-z0-9._\/%#-]{0,240}$/i.test(raw.route)&&!sensitive.test(raw.route)?raw.route:'';
+  return {format:'cms-form-3',site:address.origin,route,module,profile,page,heading,actions,partial:raw.partial===true,fields}
+ }
+ function warnings(s){
+  const z=[];
+  if(s.page!=='add')z.push(s.page==='edit'?'当前是编辑页，禁止套用新增配置。':'尚未确认是空白新增页。');
+  if(s.module==='未命名模块')z.push('请填写业务模块名，以便区分同站点表单。');
+  if(s.profile==='多个模块特征')z.push('有多个模块特征，请仅选择一个新增表单。');
+  if(['资讯管理','英文资讯','内容推送'].includes(s.profile)&&norm(s.profile)!==norm(s.module))z.push('字段特征与指定模块不一致，请核对页面。');
+  if(s.partial)z.push('存在未识别或跨域控件，当前结构不完整。');
+  if(s.actions.some(a=>/发布|上架/.test(a))&&!s.actions.some(a=>/^(保存|暂存|存为草稿|保存草稿|保存为草稿|暂存草稿)$/.test(a)))z.push('有发布或上架操作，未识别独立保存按钮，请勿自动提交。');
+  if(!s.actions.length)z.push('未识别操作按钮，保存方式未知。');
+  if(actionsForDraft(s).length>1)z.push('多个草稿按钮，无法确定唯一入口。');
+  if(s.profile==='英文资讯')z.push('使用当前资讯页，按用户或表格核实单位与栏目，区分大小写。');
+  if(!actionsForDraft(s).length)z.push('没有明确的草稿按钮，本工具禁止自动保存。');
+  if(s.fields.some(f=>f.via==='placeholder'||f.via==='name'))z.push('有弱标签提示，请人工指定列或保持留空。');
+  return z
+ }
+ const actionsForDraft=s=>s.actions.filter(a=>['保存草稿','存为草稿','暂存草稿','保存为草稿'].includes(a));
+ const imageSlot=f=>f.type==='file'&&/^(正文图片|正文插图|插图上传|内容图片|文中图片|文章插图|正文图片上传)$/.test(norm(f.label));
+ function difference(a,b){
+  const old=snapshot(a),now=snapshot(b),changes=[];
+  for(const [k,n] of Object.entries({site:'站点',route:'页面路径',module:'模块',profile:'表单类型',page:'页面模式',heading:'页标题',partial:'完整性',actions:'操作按钮'}))if(JSON.stringify(old[k])!==JSON.stringify(now[k]))changes.push(n+'变化');
+  for(let i=0;i<Math.max(old.fields.length,now.fields.length);i++){
+   const l=old.fields[i],r=now.fields[i];
+   if(!l||!r){changes.push(l?l.label+' 已移除':r.label+' 新增');continue}
+   const ks={label:'标签或顺序',type:'类型',section:'分区',anchor:'定位',widget:'组件',via:'标签依据',required:'必填',readOnly:'只读',maxLength:'长度',options:'选项文字或顺序',unavailable:'选项禁用状态',optionCount:'选项数',accept:'允许格式',multiple:'多文件',min:'下限',max:'上限',step:'步长'};
+   const diff=Object.keys(ks).filter(k=>JSON.stringify(l[k])!==JSON.stringify(r[k])).map(k=>ks[k]);
+   if(diff.length)changes.push(l.id+' '+l.label+' 的'+diff.join('、')+'变化')
+  }
+  return changes
+ }
+ function invalidSite(s){return s.partial||s.page!=='add'||['多个模块特征'].includes(s.profile)||s.module==='未命名模块'||(['资讯管理','英文资讯','内容推送'].includes(s.profile)&&norm(s.profile)!==norm(s.module))}
+ function sourceColumns(b){
+   const c=new Set();
+   function add(s){if(typeof s==='string'&&s.trim()&&!sensitive.test(s)&&!blocked.test(s)&&!excluded.test(s)&&s.length<=64&&!/[\u0000-\u001f<>]|https?:\/\//i.test(s))c.add(s.trim())}
+   if(Array.isArray(b.columns))b.columns.forEach(add);
+   let article=false;
+   for(const j of b.jobs){
+    for(const [k] of j.fields)add(k);
+    if(j.files.length)add(colFile);
+    if(j.url)add(colURL);
+    if(j.kind==='article'&&(j.url||j.review))article=true
+   }
+   if(article&&![...c].some(s=>match(s,bodyNames)))add(colBody);
+   if(c.size>300)throw Error('列过多，请只核对本模块使用的字段');
+   return [...c].sort()
+ }
+ function compatible(f,c){
+  if(imageSlot(f))return false;
+  if(f.type==='file')return match(c,fileNames);
+  if(match(c,fileNames))return false;
+  if(match(c,urlNames))return match(f.label,urlNames);
+  if(match(f.label,urlNames))return match(c,urlNames);
+  if(match(c,bodyNames)||match(f.label,bodyNames))return (match(c,bodyNames)&&match(f.label,bodyNames))||(match(c,bodyNames)&&['richtext','textarea'].includes(f.type)&&!match(f.label,['消息来源','所在单位','发布到','抄送','摘要','回复内容','答复意见']));
+  const guard=[['所在单位','填报单位','报送单位'],['消息来源','文章来源','信息来源','来源单位','来源机构','发文机构','发布机构'],['发布到','发布栏目','目标栏目','所属栏目','栏目名称']];
+  for(const g of guard)if(match(f.label,g)||match(c,g))return match(c,g)&&match(f.label,g);
+  return true
+ }
+ function plan(s,columns,manual={}){
+  const seen=new Map(),rules=[],identity=f=>norm(f.section)+'|'+norm(f.label);
+  for(const f of s.fields)seen.set(identity(f),(seen.get(identity(f))||0)+1);
+  const allowed=new Set(s.fields.map(f=>f.id));
+  if(!manual||typeof manual!=='object'||Array.isArray(manual)||!Object.keys(manual).every(a=>allowed.has(a)&&typeof manual[a]==='string'))throw Error('人工指定项无效，请重新选择');
+  for(const f of s.fields){
+   const fixed=f.readOnly||blocked.test(f.label)||seen.get(identity(f))>1;
+   const choices=fixed?[]:columns.filter(c=>compatible(f,c));
+   const scoped=choices.filter(c=>f.section&&norm(c).replace(/[./]/g,'')===norm(f.section+f.label));
+   const exact=scoped.length?scoped:choices.filter(c=>norm(c)===norm(f.label));
+   const named=choices.filter(c=>common.some(g=>match(f.label,g)&&match(c,g)));
+   const pool=exact.length?exact:named;
+   let source='',state='',why='';
+   if(f.readOnly||blocked.test(f.label)){state='保留原值';why='只读、系统生成或影响发布的字段'}
+   else if(imageSlot(f)){state='正文配图';why='按正文段号处理，独立于普通附件'}
+   else if(seen.get(identity(f))>1){state='同名冲突';why='多个控件使用同一标签，请区分区域后重读'}
+   else if(Object.hasOwn(manual,f.id)){
+    source=manual[f.id];
+    if(source&&!choices.includes(source))throw Error(f.label+' 的人工映射已失效');
+    state=source?'人工指定':'暂不映射';why=source?'已手动选择来源列':'已手动留空'
+   }else if(['placeholder','name'].includes(f.via)){state='标签待确认';why='只有弱标签，需人工指明来源'}else if(pool.length===1){
+    source=pool[0];state=exact.length?'同名匹配':'别名建议';why=exact.length?'规范化标签相同':'按语义别名匹配，需人工确认'
+   }else if(pool.length>1){state='多列冲突';why='候选列为 '+pool.join('、')}
+   else{state=f.required?'必填缺列':'待匹配';why='没有唯一的对应列'}
+   if((fixed||imageSlot(f))&&manual[f.id])throw Error('不能覆盖受保护或有冲突的控件');
+   rules.push({id:f.id,label:f.label,type:f.type,required:f.required,source,state,why,choices})
+  }
+  const used=new Map();
+  for(const r of rules)if(r.source)used.set(r.source,(used.get(r.source)||0)+1);
+  for(const r of rules){
+   if(r.source&&used.get(r.source)>1){r.why='来源列“'+r.source+'”被多个控件占用，需改判';r.source='';r.state='重复占用'}
+   if(r.source){
+    const hints={richtext:'核对设计区、边界及图表',select:'逐条核对下拉项',file:'核对格式与上传结果',multi:'多选需逐项核对',radio:'核实选项',checkbox:'核实勾选含义',unknown:'控件类型待确认',date:'核对日期含义',datetime:'核对具体时刻'};
+    if(hints[r.type])r.why+='。'+hints[r.type]
+   }
+  }
+  return rules
+ }
+ function bind(schema,batch,previous=null,manual=null){
+  const s=snapshot(schema),columns=sourceColumns(batch);
+  if(previous){
+   if(previous.format!=='cms-map-3'||!previous.schema||!Array.isArray(previous.columns))throw Error('请选择本版生成的 mapping.json');
+   const old=snapshot(previous.schema);
+   if(invalidSite(s)||invalidSite(old))throw Error('当前模块、页面类型或控件尚未确认，不能复用旧配置。');
+   if(old.site!==s.site||old.module!==s.module||old.profile!==s.profile)throw Error('站点或模块不一致，旧配置未套用。');
+   const diff=difference(old,s);if(diff.length)throw Error('不能复用。'+diff.slice(0,8).join('。'));
+   if(JSON.stringify(previous.columns)!==JSON.stringify(columns))throw Error('来源列发生变化，未套用旧配置，请重新匹配。')
+  }
+  const edits=manual??previous?.manual??{},rules=plan(s,columns,edits);
+  const config={format:'cms-map-3',mode:'review-only',schema:s,columns,manual:edits,mappings:rules.map(({choices,...r})=>r)};
+  return {config,rules,warnings:warnings(s),unmatched:columns.filter(c=>!rules.some(r=>r.source===c)),reused:!!previous}
+ }
+ function getValue(job,src){
+  if(src===colURL)return job.url;
+  if(src===colFile)return job.files.join('；');
+  if(match(src,bodyNames)&&job.kind==='article'&&job.review)return job.review?.blocks.filter(x=>x.role==='body').map(x=>x.text).join('\n')||'';
+  return job.fields.find(x=>x[0]===src)?.[1]||''
+ }
+ function assess(j,model){
+  const {schema:s}=model.config;
+  if(j.module&&norm(j.module)!==norm(s.module))return {skip:true,notes:['目标模块不符，保留在原清单']};
+  if(/关联|图解|人工核对/.test(j.action)||j.existing)return {skip:true,notes:['关联、已有或用途待核，不套用新增表单']};
+  const notes=[];
+  if(!j.module)notes.push('清单未指定目标模块');
+  for(const [i,r] of model.rules.entries()){
+   const f=s.fields[i],v=r.source?getValue(j,r.source):'';
+   if(!r.source){if(r.required&&r.state==='保留原值')notes.push(r.label+' 保留系统值，人工核对必填');else if(r.required||/冲突|重复/.test(r.state))notes.push(r.label+' 缺少唯一映射');continue}
+   if(!v){if(r.required)notes.push(r.label+' 缺值');continue}
+   if(f.maxLength&&v.length>f.maxLength)notes.push(r.label+' 超出长度限制');
+   if(r.type==='number'&&!/^-?(?:\d+|\d*\.\d+)$/.test(v))notes.push(r.label+' 数值格式待核');
+   if(r.type==='url'&&!/^https?:\/\/[^\s]+$/i.test(v))notes.push(r.label+' 网址无效');
+   if(r.type==='date'||r.type==='datetime'){
+    const a=v.match(/^(\d{4})-(\d\d)-(\d\d)(?:[T ](?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?)?$/);
+    if(!a||new Date(Date.UTC(+a[1],+a[2]-1,+a[3])).toISOString().slice(0,10)!==a[0].slice(0,10)||(r.type==='datetime'&&v.length<16))notes.push(r.label+' 日期或时刻待核')
+   }
+   if(['multi','select','radio'].includes(r.type)&&f.options){
+    const vals=r.type==='multi'?v.split(/[;；]/).map(x=>x.trim()):[v];
+    if(vals.some(v=>f.options.filter((o,k)=>!f.unavailable[k]&&o===v).length!==1))notes.push(r.label+' 选项不存在、不可用或不唯一')
+   }else if(['multi','select','radio','checkbox','unknown'].includes(r.type))notes.push(r.label+' 人工核对控件或选项');
+   if(r.type==='file')notes.push(r.label+' 核对上传入口');
+   if(r.type==='richtext'||r.source===colBody)notes.push(r.label+' 核对正文范围和媒体');
+  }
+  return {skip:false,notes}
+ }
+ function csv(m){return Batch.table([['序号','后台字段','控件','必填标记','来源列','匹配结果','复核说明'],...m.rules.map(r=>[r.id,r.label,names[r.type],r.required?'有':'未见',r.source,r.state,r.why])])}
+ function coverage(b,m){return Batch.table([['任务号','表格行','原文行号','适用范围','映射检查','材料预检','全局提示'],...b.jobs.map(j=>{const a=assess(j,m);return [j.id,j.line,j.origin,a.skip?'不套用':'待复核',a.notes.join(' / ')||'未检出映射缺项',Batch.pending(j).join(' / '),m.warnings.join(' / ')]})])}
+ return {norm,blocked,bodyNames,actionsForDraft,imageSlot,difference,bind,plan,snapshot,invalidSite,names,assess,sourceColumns,csv,coverage,getValue}
+})();
+module.exports = Mapping;
+
+return module.exports;
+})({},load);
+modules["./Flow.cjs"]=(function(module,require){
+'use strict';
+const Batch = require('./Batch.cjs');
+const Boundary = require('./Boundary.cjs');
+const Mapping = require('./Mapping.cjs');
+const Flow=(()=>{
+ const fail=s=>{throw Error(s)},same=(a,b)=>{const toString=x=>JSON.stringify(x,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a.localeCompare(b))):v);return toString(a)===toString(b)};
+ const label=s=>String(s??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
+ function publicURL(v){
+  const q=Boundary.scrub(v);
+  if(!q||q.removed||q.url!==v||!v.startsWith('https://')||/[\s\\]/.test(v))return '';
+  const u=new URL(v);
+  if(u.port||!u.hostname.includes('.')||/\.$/.test(u.hostname)||/(?:^|\.)(localhost|local|internal|lan|corp|home|test|invalid|example|onion)$|^[0-9.]+$|[:\[\]]/i.test(u.hostname)||/\/(?:admin|login|signin|logout|delete|api|oauth|console|manage|account|inbox|private|auth|download)(?:\/|\.|$)/i.test(u.pathname)||[...u.searchParams.keys()].some(k=>/pass|secret|sign|tok|auth|ticket|session|key|expire|access|action|delete/i.test(k)))return '';
+  return u.href
+ }
+ function cleanAsset(name){
+  return typeof name==='string'&&name.length>0&&name.length<250&&!/[\\:\x00-\x1f<>?"*|]/.test(name)&&!name.split('/').some(s=>!s||s.trim()!==s||s.startsWith('.')||s.endsWith('.'))
+ }
+ const imgExt=/\.(png|jpe?g|gif|webp)$/i;
+ function fileInfo(f,field,img=false){
+  if(!cleanAsset(f.name)||!(img?imgExt:/\.(png|jpe?g|gif|webp|zip|rar|pdf|docx?|xlsx?|pptx?)$/i).test(f.name))fail('文件格式或路径需人工确认');
+  if(!Number.isSafeInteger(f.size)||f.size<1||f.size>5*1024*1024)fail('文件为空或超过单文件 5 MB 上限');
+  const ext=f.name.split('.').pop().toLowerCase(),mime=({png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',pdf:'application/pdf',zip:'application/zip',rar:'application/vnd.rar',doc:'application/msword',xls:'application/vnd.ms-excel',ppt:'application/vnd.ms-powerpoint',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation'})[ext];
+  if(field.accept&&!field.accept.toLowerCase().split(',').map(q=>q.trim()).some(q=>q==='.'+ext||q===mime||q===mime.split('/')[0]+'/*'))fail('控件不接受 '+ext+' 格式');
+  return mime
+ }
+ function checkBytes(name,bytes){
+  const ext=name.split('.').pop().toLowerCase(),head=[...bytes.slice(0,16)].map(n=>n.toString(16).padStart(2,'0')).join('');
+  const ok={png:/^89504e470d0a1a0a/,gif:/^474946383[79]61/,jpg:/^ffd8ff/,webp:/^52494646.{8}57454250/,pdf:/^255044462d/,zip:/^504b0304/,rar:/^526172211a07/,ole:/^d0cf11e0a1b11ae1/};
+  const kind=/^(?:doc|ppt|xls)$/.test(ext)?'ole':/^(?:docx|pptx|xlsx)$/.test(ext)?'zip':ext==='jpeg'?'jpg':ext;
+  if(!ok[kind]?.test(head))fail('文件头与扩展名不符，请验证原件');
+  return kind
+ }
+ const bodyCol=c=>Mapping.bodyNames.some(k=>Mapping.norm(c)===Mapping.norm(k));
+ function article(j){
+  if(!j.review?.blocks?.length)fail('需要完整原文');
+  const blocks=j.review.blocks,parts=[],images=[],files=[];
+  if(blocks.some(b=>b.role==='review'))fail('存在待核段落，请先改判');
+  if(j.url){
+   const heads=blocks.filter(b=>b.role==='title');
+   if(heads.length!==1||Boundary.key(heads[0].text)!==Boundary.key(j.title))fail('原文须有唯一且与清单一致的主标题');
+  }
+  for(const b of blocks){
+   if(['title','meta','drop'].includes(b.role))continue;
+   if(b.role==='file'){
+    if(!cleanAsset(b.local)||!j.files.includes(b.local))fail('第 '+b.no+' 段须绑定本行已列附件或明确排除');
+    files.push(b.local);continue
+   }
+   if(b.role==='media'){
+    if((b.kind!=='media'&&b.kind!=='image')||!['img','image',undefined].includes(b.mediaType))fail('第 '+b.no+' 段不是可转存的图片');
+    const local=b.local||'',src=local?'':publicURL(b.src);
+    if(local?!cleanAsset(local)||!imgExt.test(local):!src)fail('第 '+b.no+' 段需提供本地图片或正式图片地址');
+    images.push({no:b.no,local,src});parts.push({tag:'img',no:b.no,alt:typeof b.alt==='string'?b.alt.slice(0,180):''});continue
+   }
+   if(b.role!=='body'||['file','media','image','video','pagination'].includes(b.kind))fail('第 '+b.no+' 段不能用占位符代替媒体或附件');
+   if(b.kind==='table'){
+    if(!Array.isArray(b.rows)||!b.rows.length||b.rows.length>350||b.complex||b.rows.some(r=>!Array.isArray(r)||!r.length||r.length>60||r.some(c=>typeof c?.text!=='string'||!Number.isInteger(c.rs)||!Number.isInteger(c.cs)||c.rs<1||c.cs<1||c.rs>350||c.cs>60)))fail('复杂表格或文字占位，需人工核对');
+    parts.push({tag:'table',rows:b.rows.map(r=>r.map(c=>({text:c.text,rs:c.rs,cs:c.cs,head:c.head===true})))});
+   }else{
+    if(b.links?.length||b.kind==='link'){
+     if(!Array.isArray(b.runs)||!b.runs.some(t=>t.href)||b.runs.some(t=>typeof t?.text!=='string'||(t.href&&!publicURL(t.href)))||label(b.runs.map(t=>t.text).join(''))!==label(b.text))fail('第 '+b.no+' 段含未核实的链接');
+    }
+    const runs=(b.runs||[{text:b.text}]).map(x=>({text:String(x.text),href:x.href?publicURL(x.href):'',strong:x.strong===true,em:x.em===true}));
+    if(label(runs.map(t=>t.text).join(''))!==label(b.text))fail('正文分段与原稿不一致');
+    parts.push({tag:['h2','h3','h4','blockquote'].includes(b.tag)?b.tag:'p',runs});
+   }
+  }
+  if(images.length>12)fail('单篇图片超过 12 张，请单独复核');
+  if(!parts.some(x=>x.tag!=='img'))fail('无可核的文字或表格正文');
+  return {parts,images,files}
+ }
+ function plan(j,m){
+  const s=m.config.schema;
+  if(Mapping.invalidSite(s))fail('模块、新增页或字段完整性未确认');
+  if(!j.module||Mapping.norm(j.module)!==Mapping.norm(s.module))fail('目标模块不匹配');
+  if(j.action!=='新增候选'||Batch.canonicalAction(j.verb,j.scope,j.kind==='article')!=='新增候选'||j.existing||j.list||!j.title.trim())fail('只处理标题明确的新增行，排除关联、已有、图解和列表');
+  if(j.flags.length)fail(j.flags.join(' / '));
+  if(new Set(j.fields.map(v=>Mapping.norm(v[0]))).size!==j.fields.length)fail('存在重名业务字段');
+  if(j.notes.length)fail('先核对备注并整理新清单');
+  if(!j.files.every(cleanAsset)||new Set(j.files).size!==j.files.length)fail('附件路径异常或重复');
+  if(j.url&&(!j.url.startsWith('https://')||Boundary.scrub(j.url)?.url!==j.url))fail('请核对原文网址');
+  const values=[],story=j.kind==='article'?article(j):null;
+  let hasTitle=false,body=false,attachment=null;
+  const imageFields=s.fields.filter(f=>!f.readOnly&&Mapping.imageSlot(f));
+  if(story?.images.length&&imageFields.length!==1)fail('未识别唯一、独立的正文图片上传入口');
+  for(const [idx,r] of m.rules.entries()){
+   const f=s.fields[idx];
+   if(Mapping.imageSlot(f)){if(f.required&&!story?.images.length)fail('缺正文图片');continue}
+   const needed=f.required===true;
+   if(/冲突|重复/.test(r.state))fail(f.label+' 存在映射冲突');
+   if(!r.source){if(needed)fail(f.label+' 必填项未映射，含受保护的必填字段');continue}
+   if(f.readOnly||Mapping.blocked.test(f.label)||f.type==='unknown')fail(f.label+' 不可自动操作');
+   let v=Mapping.getValue(j,r.source);
+   if(f.type==='file'){
+    if(attachment||r.source!=='附件清单')fail('附件入口有歧义');
+    if(needed&&!j.files.length)fail('缺必填附件');
+    if(j.files.length>1&&!f.multiple)fail('上传入口不接受多附件');
+    if(j.files.length)attachment=f;
+    continue
+   }
+   if(story&&bodyCol(r.source)){
+    if(body)fail('正文目标不唯一');body=true;
+    if(!['textarea','richtext'].includes(f.type))fail('正文需要多行文本或富文本');
+    if(f.type==='textarea'&&story.parts.some(p=>p.tag!=='p'||p.runs.some(r=>r.href||r.strong||r.em)))fail('当前文本框无法保留图文和表格');
+    v=story.parts.map(p=>p.runs?.map(t=>t.text).join('')||p.rows?.flat().map(t=>t.text).join('')||'').join('\n');
+    if(f.maxLength&&v.length>f.maxLength)fail(f.label+' 超出最大长度');
+    if(f.type==='richtext'){values.push({id:f.id,type:f.type,parts:story.parts});continue}
+   }
+   if(!v){if(needed)fail(f.label+' 缺值');continue}
+   if(v===j.title&&['text','textarea'].includes(f.type)&&!bodyCol(r.source))hasTitle=true;
+   if(f.maxLength&&v.length>f.maxLength)fail(f.label+' 超出长度');
+   if(!['richtext','textarea','multi'].includes(f.type)&&/[\r\n]/.test(v))fail(f.label+' 不能换行');
+   if(f.type==='number'&&!/^-?(?:\d+|\d*\.\d+)$/.test(v))fail(f.label+' 不是数值');
+   if(f.type==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))fail(f.label+' 邮箱格式异常');
+   if(f.type==='url'||r.source==='原文链接'){const u=Boundary.scrub(v);if(!u||u.removed||!u.url.startsWith('https:'))fail(f.label+' 网址未核实')}
+   if(['date','datetime'].includes(f.type)){
+    const dt=v.replace(' ','T');
+    if(!(f.type==='date'?/^\d{4}-\d\d-\d\d$/:/^\d{4}-\d\d-\d\dT(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/).test(dt)||isNaN(Date.parse(dt.slice(0,10)))||new Date(dt.slice(0,10)).toISOString().slice(0,10)!==dt.slice(0,10))fail(f.label+' 日期无效');
+    v=dt.replace(/(T\d\d:\d\d):00$/,'$1')
+   }
+   if(f.type==='checkbox'){
+    if(!['是','否','true','false','1','0'].includes(v))fail(f.label+' 需明确是否勾选');
+    v=['是','1','true'].includes(v);if(needed&&!v)fail(f.label+' 必须勾选')
+   }
+   if(['select','multi','radio'].includes(f.type)){
+    const vals=f.type==='multi'?v.split(/[;；]/).map(x=>x.trim()):[v];
+    if(!f.options||new Set(vals).size!==vals.length||vals.some(x=>!x||/请选择/.test(x)||f.options.filter((o,i)=>o===x&&!f.unavailable[i]).length!==1))fail(f.label+' 缺少可用的唯一选项');
+    v=vals
+   }
+   if(f.type==='richtext')values.push({id:f.id,type:f.type,parts:v.split(/\r?\n/).map(text=>({text})).map(x=>({tag:'p',runs:[x]}))});
+   else values.push({id:f.id,type:f.type,value:v})
+  }
+  if(!hasTitle)fail('标题或名称必须有可回读的目标字段');
+  if(story&&!body)fail('文章缺少正文映射');
+  if(j.files.length&&!attachment)fail('无唯一附件入口');
+  const used=new Set(m.rules.map(r=>r.source));
+  const lost=j.fields.filter(([k,v])=>v&&!used.has(k)&&!(story&&bodyCol(k)&&body));
+  if(lost.length)fail('以下非空列未映射，请核对工作副本 '+lost.map(x=>x[0]).join('、'));
+  if(j.kind==='form'&&j.url&&!used.has('原文链接'))fail('网址列未映射');
+  return {id:j.id,line:j.line,title:j.title,site:s.site,module:s.module,route:s.route,values,images:story?.images||[],imageField:imageFields[0]??null,files:j.files,attachment,draft:Mapping.actionsForDraft(s).length===1?Mapping.actionsForDraft(s)[0]:''}
+ }
+ function evaluate(j,m){
+  try{const prepared=plan(j,m);return {id:j.id,line:j.line,prepared,issue:''}}
+  catch(e){return {id:j.id,line:j.line,issue:e.message||'数据异常'}}
+ }
+ function key(p){return JSON.stringify([p.site,label(p.module),label(p.title)])}
+ async function hash(v){
+  const data=typeof v==='string'?new TextEncoder().encode(v):v;
+  const webcrypto=globalThis.crypto || (typeof window==='undefined' && require('node:crypto').webcrypto);
+  if(!webcrypto?.subtle)fail('此环境未提供 Web Crypto');
+  return [...new Uint8Array(await webcrypto.subtle.digest('SHA-256',data))].map(c=>c.toString(16).padStart(2,'0')).join('')
+ }
+ const states={started:'已开始，待核查',image:'图片转存中',attachment:'附件处理中',filling:'正在填表',checked:'回读通过',saving:'已请求存草稿',uncertain:'结果待核，禁止重试',saved:'草稿已核实',cleared:'已人工确认未落库'};
+ async function run(plans,io,mode='draft'){
+  if(!['draft','prefill'].includes(mode)||!plans.length||mode==='prefill'&&plans.length!==1)fail('执行范围无效');
+  if(new Set(plans.map(key)).size!==plans.length)fail('队列存在同名任务');
+  const results=[];let nextPage=false;
+  for(const p of plans){
+   if(io.stop?.())break;
+   const id=await hash(key(p)),signature=await hash(JSON.stringify([p.site,p.route,p.values,p.images,p.files,p.material||[],p.draft]));
+   const old=await io.read(id);
+   if(old&&old.state!=='cleared'){
+    const action=old.state==='saved'&&old.signature===signature?'skip':'hold';
+    results.push({id:p.id,action,number:old.number||''});io.notice?.(p,action,old);
+    if(action==='hold')break;
+    continue
+   }
+   if(mode==='draft'&&!p.draft)fail('缺明确的独立草稿按钮');
+   if(mode==='prefill'&&(p.images.length||p.files.length))fail('仅预填不触碰上传控件');
+   let rec=null;
+   async function stage(state,extra={}){
+    rec={...rec,state,time:new Date().toISOString(),signature,...extra};
+    await io.write(id,rec);io.notice?.(p,state,rec)
+   }
+   function check(){if(io.stop?.())fail('已停止，先核查当前记录')}
+   try{
+    if(nextPage)await io.next(p);
+    check();await io.before(p);check();
+    if(mode==='draft')await stage('started');
+    const hosted={};
+    for(const im of p.images){
+     check();await stage('image',{step:im.no});check();
+     const dest=await io.image(p,im);
+     if(!dest||new URL(dest).origin!==p.site||Object.values(hosted).includes(dest))fail('未获得唯一的站内图片回执');
+     hosted[im.no]=dest;
+    }
+    if(p.files.length){check();await stage('attachment');check();await io.attach(p)}
+    check();if(mode==='draft')await stage('filling');check();
+    await io.fill(p,hosted);check();await io.verify(p,hosted);
+    if(mode==='prefill'){results.push({id:p.id,action:'prefilled'});io.notice?.(p,'prefilled');break}
+    await stage('checked');check();await stage('saving');check();
+    const receipt=await io.save(p,hosted);
+    if(!receipt||receipt.status!=='草稿'||receipt.title!==p.title||!/^[a-zA-Z0-9_-]{1,64}$/.test(receipt.number||'')||receipt.site!==p.site)fail('缺标题、编号和草稿状态的匹配回执');
+    await stage('saved',{number:receipt.number});
+    results.push({id:p.id,action:'saved',number:receipt.number});nextPage=true
+   }catch(e){
+    if(rec&&rec.state!=='saved')await stage('uncertain',{at:rec.state});
+    results.push({id:p.id,action:rec?'uncertain':'halt',reason:e.message});io.notice?.(p,'halt',{reason:e.message});break
+   }
+  }
+  return results
+ }
+ return {plan,evaluate,run,states,hash,key,label,publicURL,cleanAsset,checkBytes,fileInfo,same}
+})();
+module.exports = Flow;
+
+return module.exports;
+})({},load);
+modules["./index.cjs"]=(function(module,require){
+'use strict';
+/** Public API. All operations are offline. Flow.run requires an explicit I/O adapter. */
+const SheetReader = require('./SheetReader.cjs');
+const Boundary = require('./Boundary.cjs');
+const Batch = require('./Batch.cjs');
+const Mapping = require('./Mapping.cjs');
+const Flow = require('./Flow.cjs');
+const labels = { hold: '需处理', ready: '待复核', done: '已复核' };
+const roles = {title:'标题',meta:'元数据',body:'正文',file:'附件',media:'媒体',drop:'排除',review:'待定'};
+
+function fromSheet(sheet, options = {}, files = null) {
+  return Batch.files(Batch.analyze(sheet, options), files ? Batch.index(files) : null);
+}
+function fromText(text, options = {}) {
+  const sheet = options.delimiter === 'txt' ? Batch.instructions(text)
+    : SheetReader.csv(text, options.delimiter || (text.split('\n')[0].includes('\t') ? '\t' : ','))[0];
+  return fromSheet(sheet, options);
+}
+function restore(data) {
+  const b = Batch.validate(data);
+  for (const job of b.jobs) {
+    if (job.files.length !== job.attachments.length ||
+        job.files.some((v,i) => job.attachments[i].name !== v)) throw Error('进度中的附件清单不一致');
+    if (job.checks && (!Array.isArray(job.checks) || job.checks.some(v=>typeof v!=='string'))) throw Error('扩展检查记录损坏');
+    if (job.review && job.review.blocks.some(x=>x.local!=null && typeof x.local!=='string')) throw Error('进度中的附件标记无效');
+    if (blockers(job).length) job.checked=false;
+  }
+  return b;
+}
+function references(batch) {
+  const index = new Map();
+  for(const j of batch.jobs) {
+    if(!j.url) continue;
+    if(!index.has(j.url)) index.set(j.url,{id:j.source, url:j.url, title:j.title, refs:[]});
+    index.get(j.url).refs.push(j);
+  }
+  return Array.from(index.values());
+}
+function needsStory(j) {
+  return j.kind==='article' && !/关联|图解/.test(j.action);
+}
+function blockers(j) {
+  const errors = [...(j.checks || [])];
+  if(!j.title.trim()) errors.push('缺少标题或名称，请修订来源表格');
+  if(j.list) errors.push('请在来源表格中改用文章详情页');
+  if(j.action==='人工核对') errors.push('请先在原表明确操作类型');
+  if(/关联|图解/.test(j.action) && !j.item) errors.push('关联前请补充事项编号');
+  for (const a of j.attachments) if(a.state!=='名称匹配') errors.push(a.name+' · '+a.state);
+  if(needsStory(j) && !j.review) errors.push('请先补充原文');
+  if(j.review) {
+    const blocks=j.review.blocks;
+    const n=blocks.filter(p=>p.role==='review').length;
+    if(n) errors.push(n+' 段内容待判定');
+    if(needsStory(j) && !blocks.some(p=>p.role==='body')) errors.push('请选择至少一段正文');
+    const heads=blocks.filter(p=>p.role==='title');
+    if(heads.length>1 || heads.some(h=>Boundary.key(h.text)!==Boundary.key(j.title)))
+      errors.push('请核对原文标题，需与任务一致');
+  }
+  for(const f of j.flags) if(/公式|错误值|单元格异常|暂缓|隐藏行|来源网址含身份|来源地址无效|表头同名|显示网址与实际|有内容的列缺表头/.test(f)) errors.push(f);
+  return [...new Set(errors)];
+}
+function status(job) {
+  return blockers(job).length ? 'hold' : job.checked ? 'done' : 'ready';
+}
+function stats(b) {
+  const total={all:b.jobs.length,hold:0,ready:0,done:0};
+  for(const j of b.jobs) total[status(j)]++;
+  return total;
+}
+function check(job, value=true) {
+  const issues=blockers(job);
+  if(value && issues.length) throw Error(issues.join(' · '));
+  job.checked=Boolean(value);
+  return job;
+}
+function setRole(job,no,role) {
+  const block=job.review?.blocks[no-1];
+  if(!block || block.no!==no || !Object.hasOwn(roles,role)) throw Error('无效段落或角色');
+  block.role=role;
+  job.checked=false;
+}
+function setArticle(job, input) {
+  if(job.kind!=='article') throw Error('仅文章任务可补充原文');
+  let blocks;
+  if(typeof input==='string') {
+    blocks=Boundary.plain(Batch.clean(input));
+  } else {
+    if(input?.format!=='excel2cms-source-1'||!Array.isArray(input.blocks)||!input.blocks.length ||
+        !job.url || input.url!==job.url) throw Error('采集文件与当前任务的原文链接不匹配');
+    blocks=input.blocks.map(b=>{
+      if(!b || typeof b.text!=='string') throw Error('采集段落格式异常');
+      const kind=['text','h1','media','file','table','link','pagination'].includes(b.kind)?b.kind:'text';
+      const out={kind,text:Batch.clean(b.text)};
+      if(b.zone==='chrome')out.zone='chrome';
+      if(kind==='media')out.mediaType='placeholder';
+      if(b.links?.length)out.links=['须核对原始链接'];
+      if(kind==='table')out.complex=true;
+      return out;
+    });
+  }
+  job.review=Batch.classify(blocks,job.title,typeof input==='string'?'手动提供的原文':'浏览器采集文本');
+  job.flags=job.flags.filter(t=>t!=='缺原文链接或正文');
+  job.checked=false;
+}
+function prepareDraft(job, binding) {
+  if(status(job)!=='done') throw Error('请先处理问题并确认复核');
+  return Flow.plan(job,binding);
+}
+function matchFiles(b, files) {
+  const before=b.jobs.map(j=>JSON.stringify(j.attachments));
+  Batch.files(b,Batch.index(files));
+  b.jobs.forEach((j,i)=>{ if(j.files.length && (j.checked || before[i]!==JSON.stringify(j.attachments))) j.checked=false; });
+  return b;
+}
+function manuscript(j) {
+  const body=[], attachments=new Set(j.files);
+  for(const p of j.review?.blocks||[]) {
+    if(p.role==='body') body.push(p.text);
+    if(p.role==='media') body.push('〔媒体〕'+p.text);
+    if(p.role==='file') {
+      const label=p.local||p.text.replace(/^附件[：:]\s*/,'');
+      if(!j.files.some(file=>file===label || file.endsWith('/'+label)))attachments.add(label);
+    }
+  }
+  return {title:j.title, body, attachments:[...attachments]};
+}
+function reviewed(batch) {
+  // Never emit raw form data or hidden paragraphs as a reviewed article.
+  return {format:'excel2cms-review-1', sheet:batch.sheet, records:batch.jobs.filter(j=>status(j)==='done').map(j=>({
+    id:j.id,line:j.line,origin:j.origin,source:j.source,url:j.url,kind:j.kind,action:j.action,
+    item:j.item,existing:j.existing,module:j.module,scope:j.scope,remark:j.remark,
+    fields:j.fields.filter(([name])=>j.kind==='form'||!Mapping.bodyNames.some(k=>Mapping.norm(k)===Mapping.norm(name))),
+    ...manuscript(j)
+  }))};
+}
+function statusCSV(batch) {
+  return Batch.csv(batch, ['状态','阻塞项'], job => [
+    labels[status(job)],blockers(job).join(' / ')
+  ]);
+}
+// Only explicitly trusted JS modules can run code. Input files cannot register hooks.
+function createPipeline({rules=[], exporters={}}={}) {
+  function apply(batch) {
+    const results=batch.jobs.map(job=>{
+      const copy=JSON.parse(JSON.stringify({...job, checks:[],checked:false}));
+      return rules.flatMap(rule=>{
+        const result=rule(copy);
+        if(result==null||result==='') return [];
+        const items=Array.isArray(result)?result:[result];
+        if(items.some(s=>typeof s!=='string')) throw Error('检查规则仅可返回文字、文字数组或空值');
+        return items;
+      });
+    });
+    batch.jobs.forEach((job,i)=>{
+      const prev=JSON.stringify(job.checks||[]);
+      job.checks=results[i];
+      if(prev!==JSON.stringify(job.checks)) job.checked=false;
+    });
+    return batch;
+  }
+  return {
+    apply,
+    export(batch,name) {
+      if(!Object.hasOwn(exporters,name)||typeof exporters[name]!=='function') throw Error('没有此导出器');
+      const copy=JSON.parse(JSON.stringify(batch));
+      return exporters[name](reviewed(apply(copy)));
+    }
+  };
+}
+module.exports={SheetReader,Boundary,Batch,Mapping,Flow,fromText,fromSheet,restore,roles,labels,
+  references,needsStory,blockers,status,stats,check,setRole,setArticle,matchFiles,manuscript,reviewed,statusCSV,createPipeline,prepareDraft};
+
+return module.exports;
+})({},load);
+const api=load('./index.cjs');
+const fixtures={"csv":"﻿标题,录入场景,操作类型,目标模块,事项编号,原文链接,栏目名称,正文,附件,备注\r\n春日阅读节活动安排,文章,新增文章,图书馆资讯,,https://library.example.org/reading-festival,活动预告,\"春日阅读节活动安排\n来源：星屿图书馆\n各位读者：\n4 月 12 日至 20 日，星屿图书馆将在一楼中庭举办春日阅读节。活动免费开放，欢迎携书参加。\n星屿图书馆\n2027年4月1日\n附录：周末共读书目\n相关阅读\",,\r\n城市书房开放时间调整,文章,新增文章,图书馆资讯,,https://library.example.org/hours,场馆公告,\"城市书房开放时间调整\n来源：星屿图书馆\n各位读者：\n自 4 月 8 日起，城市书房每日开放时间调整为 9:00 至 21:00，周一上午闭馆整理。\n星屿图书馆\n相关阅读\",,\r\n城市书房自助借阅服务,文章,关联,服务指南,SVC-007,https://library.example.org/hours,办事指南,,,\r\n亲子绘本共读工作坊,表单,新增,活动报名,EV-014,,少儿活动,,,请核对参与人数\r\n志愿者招募与服务指南,文章,新增文章,图书馆资讯,,https://library.example.org/volunteers,志愿服务,\"志愿者招募与服务指南\n来源：星屿图书馆\n各位读者：\n志愿服务岗位包括图书整理、读者引导与活动协助。请下载文末报名表。\n星屿图书馆\n相关阅读\",报名表.csv,\r\n四月新书推荐 · 自然观察,文章,新增文章,图书馆资讯,,https://library.example.org/books-april,好书推荐,\"四月新书推荐 · 自然观察\n来源：星屿图书馆\n这个春天，从认识身边的一棵树开始。自然主题新书已在二楼专题书架上架。\n欢迎在留言卡上写下你的观察。\n相关阅读\",,\r\n古籍修复体验课报名通知,文章,新增文章,图书馆资讯,,https://library.example.org/workshop,活动预告,,,\r\n夜间自习区域使用说明,文章,关联,服务指南,SVC-018,https://library.example.org/hours,办事指南,,,\r\n周末诗歌朗读会,表单,新增,活动报名,EV-016,,读者沙龙,,,\r\n流动图书车四月停靠点,文章,新增文章,图书馆资讯,,https://library.example.org/bus,场馆公告,\"流动图书车四月停靠点\n来源：星屿图书馆\n各位读者：\n每周三下午，流动图书车将依次停靠花园广场与河边驿站。\n以下无正文\n星屿图书馆\n相关阅读\",,\r\n借阅证线上续期指南,文章,新增文章,图书馆资讯,,https://library.example.org/renew,办事指南,\"借阅证线上续期指南\n来源：星屿图书馆\n各位读者：\n请在读者中心打开借阅证，核对有效期后提交续期申请。\n相关阅读\",,\r\n旧书交换集市摊位登记,表单,新增,活动报名,EV-020,,读者沙龙,,,\r\n","sample":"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","form":{"format":"cms-form-3","module":"图书馆资讯","site":"https://cms.example.org","route":"/news/new","heading":"新建图书馆资讯","page":"add","actions":["预览","保存草稿"],"fields":[{"label":"文章标题","type":"text","required":true,"maxLength":80},{"label":"来源网址","type":"url"},{"label":"发布栏目","type":"select","required":true,"options":["场馆公告","活动预告","志愿服务","好书推荐","办事指南"]},{"label":"文章内容","type":"richtext","required":true},{"label":"上传附件","type":"file","multiple":true,"accept":".csv,.pdf,.docx"},{"label":"审核状态","type":"text","readOnly":true}]},"events":{"format":"cms-form-3","module":"活动报名","site":"https://cms.example.org","route":"/events/add","page":"add","actions":["保存草稿"],"fields":[{"label":"项目名称","type":"text","required":true},{"label":"联系方式","type":"tel","required":true},{"label":"服务地址","type":"text"},{"label":"活动日期","type":"date"}]},"text":"古籍修复体验课报名通知\n各位读者：\n本期体验课将介绍古籍补纸与装订，欢迎到馆报名。\n相关阅读\n","attachment":"﻿报名编号,服务时段\nDEMO-01,周六上午\n"};
+// Original inline UI glyphs. No fonts or CDN requests.
+const glyphs = {
+ grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+ link:'M9 15l6-6M10 6l2.5-2.5a5.66 5.66 0 018 8L18 14M6 10l-2.5 2.5a5.66 5.66 0 008 8L14 18',
+ map:'M3 4h6v5H3zM15 15h6v5h-6zM3 15h6v5H3zM15 4h6v5h-6zM9 6.5h6M9 17.5h6M6 9v6',
+ help:'M22 12a10 10 0 11-20 0 10 10 0 0120 0M9 9a3 3 0 116 0c0 2.5-3 2.5-3 5M12 17v.1',
+ plus:'M12 5v14M5 12h14',
+ x:'M6 6l12 12M6 18L18 6',
+ doc:'M6 2.5h8l5 5V20q0 1.5-1.5 1.5h-12Q4 21.5 4 20V4q0-1.5 2-1.5zM14 3v5h5M8 12h7M8 16h5',
+ sheet:'M5 3h14a1 1 0 011 1v16a1 1 0 01-1 1H5a1 1 0 01-1-1V4a1 1 0 011-1M4 9h16M4 15h16M10 9v12',
+ stack:'M12 3L2 8l10 5 10-5-10-5ZM2 12l10 5 10-5M2 16l10 5 10-5',
+ alert:'M12 3a9 9 0 100 18 9 9 0 100-18M12 8v5M12 16v.1',
+ flag:'M12 4a1.45 1.45 0 00-1.3.8L2 19a1.4 1.4 0 001.3 2h17.4a1.4 1.4 0 001.3-2L13.3 4.8A1.45 1.45 0 0012 4zM12 10v4M12 17v.1',
+ wait:'M21 12a9 9 0 11-18 0 9 9 0 0118 0M12 7v5l3 2',
+ done:'M21.5 11a9.5 9.5 0 11-5-7.4M8 11.5l4 4L21 5',
+ file:'M3 5v15h18V8H11L9 5H3ZM3 10h18M12 13v4m-2-2h4',
+ out:'M12 3v12M7 10l5 5 5-5M3 15v5q0 1 1 1h16q1 0 1-1v-5',
+ up:'M12 16V3M7 8l5-5 5 5M3 15v5q0 1 1 1h16q1 0 1-1v-5',
+ search:'M18 10.5a7.5 7.5 0 11-15 0 7.5 7.5 0 0115 0M16 16l5 5',
+ left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',down:'M6 9l6 6 6-6',
+ check:'M4 12l5 5L20 6',back:'M20 11a8 8 0 11-4-6M20 3v6h-6',
+ arrow:'M4 12h16M14 6l6 6-6 6',
+ pen:'M14 5l5 5M4 16L17 3a1.4 1.4 0 012 0l2 2a1.4 1.4 0 010 2L8 20l-5 1z',
+ eye:'M2 12Q12-4 22 12Q12 28 2 12M15 12a3 3 0 11-6 0 3 3 0 016 0',
+ note:'M20 15l-6 6H4V3h16zM14 21v-6h6M8 8h8M8 12h4',
+ clip:'M20 11l-8 8a6 6 0 11-8-8l8-8a4 4 0 016 6l-8 8a2 2 0 11-3-3l8-8',
+ book:'M12 6C9 4 5 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-3-1-7-1-10 1v14',
+ filter:'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 11-4 0 2 2 0 014 0M17 17a2 2 0 11-4 0 2 2 0 014 0',
+ copy:'M8 8h12v13H8zM4 16H3V3h12v1',
+ shield:'M12 2l8 3v6q0 7-8 11-8-4-8-11V5zM8 12l3 3 5-6'
+};
+function icon(name,size=17) {
+  return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+glyphs[name]+'"/></svg>';
+}
+
+// A fresh, memory-only adapter per imported batch. Contains no network provider.
+function createSimulator(){
+  const ledger=new Map(), records=new Map();
+  let busy=false, preview=null, files=[];
+  const adapter={
+    async read(key){return ledger.get(key);},
+    async write(key,entry){ledger.set(key,{...entry});},
+    async before(){preview=null;files=[];},
+    async attach(plan){files=[...plan.files];},
+    async image(){throw Error('本地模拟不转存图片');},
+    async fill(plan){preview=JSON.parse(JSON.stringify(plan.values));},
+    async verify(plan){
+      if(!api.Flow.same(preview,plan.values)||!api.Flow.same(files,plan.files))throw Error('模拟回读失败');
+    },
+    async save(plan){
+      const number='DEMO-'+String(records.size+1).padStart(3,'0');
+      const receipt={number,title:plan.title,status:'草稿',site:plan.site};
+      records.set(number,{receipt,fields:preview,files});
+      return receipt;
+    }
+  };
+  return async plan=>{
+    if(busy)throw Error('正在处理上一条模拟草稿');
+    if(plan.images.length)throw Error('本地模拟仅接收文本及附件名称');
+    busy=true;
+    try {
+      const [result]=await api.Flow.run([plan],adapter,'draft');
+      if(result?.action==='hold')throw Error('本次会话已核对过同名的其他内容，已停止模拟。');
+      if(!['saved','skip'].includes(result?.action))throw Error(result?.reason||'未获得模拟回执');
+      return {result,...records.get(result.number)};
+    } finally {busy=false;}
+  };
+}
+async function simulate(job){
+  const plan=api.prepareDraft(job,model);
+  const active=simulator;
+  const schema=model.config.schema;
+  const {result,receipt,fields,files}=await active(plan);
+  if(active!==simulator||job!==currentJob())return;
+  const pairs=fields.map(v=>{
+    const name=schema.fields.find(f=>f.id===v.id)?.label||v.id;
+    const value=v.parts?v.parts.map(p=>p.runs?.map(x=>x.text).join('')||'〔表格〕').join('\n'):
+      Array.isArray(v.value)?v.value.join('、'):String(v.value);
+    return [name,value];
+  });
+  if(files.length)pairs.push(['文末附件',files.join('、')]);
+  const text=result.action==='skip'?'检测到相同内容，已跳过重复保存。':'模拟填表和回读通过，已在内存中保存一份草稿。';
+  show('本地模拟回执 · '+receipt.number,
+    notice(text)+'<p class="muted">仅在本页有效，未连接后台或上传文件。切换清单或刷新后模拟记录清空。</p>'+
+    fieldList([['目标模块',schema.module],['回执状态',receipt.status+'（模拟）'],...pairs]),
+    cmd('close','完成','','primary'));
+}
+
+
+const $=id=>document.getElementById(id);
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const attr=(v,target)=>v===target?' selected':'';
+const opt=(v,name,selected)=>`<option value="${esc(v)}"${attr(v,selected)}>${esc(name)}</option>`;
+const cmd=(id,title,symbol='',cls='',extra='')=>`<button type="button" class="${cls}" data-act="${id}" ${extra}>${symbol?icon(symbol):''}${title}</button>`;
+const iconBtn=(id,title,symbol,disabled=false)=>cmd(id,'',symbol,'square',`title="${title}" aria-label="${title}" ${disabled?'disabled':''}`);
+const {Batch,Boundary,SheetReader,Mapping,labels,roles}=api;
+let simulator, batch, demo=false, filename='', sourceList=[], form, model, manual={}, dirty=false;
+let view='tasks', status='all', kind='all', query='', page=0, selected=1, pane='review', mobile=false;
+let sourceQuery='', onlyDup=false, sourcePage=0, loadedSheets, batchFile;
+const limit=8, modal=$('modal');
+const modes={tasks:['采编工作台','grid'],sources:['来源查重','link'],mapping:['字段映射','map']};
+const kinds={all:'全部类型',article:'文章采编',form:'表单录入',ref:'查找关联',image:'图解核对'};
+const types={article:'doc',form:'sheet',ref:'link',image:'eye'};
+const typeOf=j=>/关联/.test(j.action)?'ref':/图解/.test(j.action)?'image':j.kind;
+const hasText=(values,q)=>!q||values.join(' ').toLowerCase().includes(q.toLowerCase().trim());
+const flagBadge=j=>`<span class="pill ${api.status(j)}"><i></i>${labels[api.status(j)]}</span>`;
+function toast(s) {
+  $('toast').textContent=s;
+  $('toast').className='visible';
+  clearTimeout(toast.timer);
+  toast.timer=setTimeout(()=>$('toast').className='',3500);
+}
+function show(title,body,foot='',wide=false) {
+  modal.className=wide?'wide':'';
+  modal.innerHTML=`<header><h2 id="modal-title">${esc(title)}</h2>${iconBtn('close','关闭窗口','x')}</header>
+    <div class="dialog-body">${body}<div id="error" role="alert"></div></div>${foot?'<footer>'+foot+'</footer>':''}`;
+  if(!modal.open)modal.showModal();
+  modal.scrollTop=0;
+}
+const dialogActions=(id,label)=>cmd('close','取消')+cmd(id,label,'','primary');
+function error(err) {
+  const reason=String(err?.message||err);
+  if(modal.open && $('error')){$('error').textContent=reason;$('error').scrollIntoView({block:'nearest'});}
+  else show('暂时无法完成',`<p>${esc(reason)}</p>`,cmd('close','知道了','','primary'));
+}
+function download(name,data,type='text/plain;charset=utf-8') {
+  const a=document.createElement('a');
+  const url=URL.createObjectURL(new Blob([data],{type}));
+  a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+function saveJSON(name,data) {
+  const json=JSON.stringify(data,null,2);
+  if(new Blob([json]).size>48*1024**2)throw Error('结果大于 48 MB，请拆分清单或缩短导入的原文。');
+  download(name,json,'application/json');
+}
+function sampleExcel(){
+  download('library.xlsx',Uint8Array.from(atob(fixtures.sample),c=>c.charCodeAt(0)),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
+function init(b,name,isDemo=false,schema=null,mapping=null) {
+  const current=schema||fixtures.form;
+  const binding=Mapping.bind(current,b,mapping);
+  simulator=createSimulator();
+  batch=b;filename=name;demo=isDemo;form=current;model=binding;manual=binding.config.manual;
+  sourceList=api.references(b);
+  dirty=false;view='tasks';status=kind='all';query=sourceQuery='';page=sourcePage=0;
+  onlyDup=false;selected=b.jobs[0].id;pane='review';mobile=false;
+  modal.close();render();
+}
+function example() {
+  const b=api.fromText(fixtures.csv);b.sheet='采编清单';
+  // Match the worksheet rows even when the CSV field contains several lines.
+  b.jobs.forEach((job,i)=>{job.line=i+2;job.origin=String(job.line);});
+  for(const i of [8,10]){api.check(b.jobs[i]);b.jobs[i].remark='演示记录，已核对示例内容。';}
+  init(b,'星屿图书馆 · 春季采编清单.xlsx',true);
+}
+function filterJobs() {
+  return batch.jobs.filter(j=>(status==='all'||api.status(j)===status) && (kind==='all'||kind===typeOf(j)) &&
+    hasText([j.title,j.module,j.source,j.url,j.line,j.item,j.origin,j.verb,j.action,...j.files],query));
+}
+function currentJob(){return batch.jobs.find(j=>j.id===selected)}
+function header() {
+  $('nav').innerHTML=Object.entries(modes).map(([k,[name,g]])=>cmd('nav-'+k,name,g,k===view?'active':'',k===view?'aria-current="page"':'')).join('');
+  $('guide').innerHTML=icon('help')+'<span>使用指南</span>';
+  $('heading').innerHTML=`<div class="intro"><div><h1>${modes[view][0]}</h1>
+   <div class="sub">${icon('sheet',15)}<span class="filename" title="${esc(filename)}">${esc(filename)}</span>
+   ${demo?'<b class="demo">演示数据</b>':'<span>· '+esc(batch.sheet)+'</span>'}
+   ${dirty?'<span class="unsaved" title="复核进度仅在当前页面，导出 JSON 可恢复">未导出</span>':''}</div></div>
+   <div class="flex toolbar">${cmd('folder','匹配附件','file')}${cmd('export','导出结果'+icon('down',13),'out')}${cmd('import','导入清单','up','primary')}</div></div>`;
+}
+function summary() {
+  if(view!=='tasks'){$('summary').innerHTML='';return;}
+  const sums=api.stats(batch);
+  const groups=[['all','全部任务','stack'],['hold','需处理','flag'],['ready','待复核','wait'],['done','已复核','done']];
+  $('summary').innerHTML=`<div class="metrics">${groups.map(([k,v,g])=>`<button data-act="filter-${k}" class="metric ${k} ${status===k?'active':''}" aria-pressed="${status===k}">
+    <span class="statIcon">${icon(g,23)}</span><span class="countLabel">${v}</span><strong>${sums[k]}</strong>
+   </button>`).join('')}</div>`;
+}
+function render() {
+  header();summary();
+  document.body.classList.toggle('focus',mobile&&view==='tasks');
+  if(view==='tasks'){
+    $('workspace').innerHTML=`<div class="split">
+      <section class="panel tasks"><div class="listTools"><h2>${labels[status]||'任务清单'}</h2>
+      <div class="flex push toolsRight">
+       <label class="search">${icon('search',16)}<input id="search" type="search" aria-label="搜索任务" placeholder="搜索标题、来源或行号" value="${esc(query)}"></label>
+       <select id="kind" aria-label="任务类型">${Object.entries(kinds).map(([v,name])=>opt(v,name,kind)).join('')}</select></div></div>
+      <div id="rows"></div></section><aside id="detail" class="panel" aria-label="任务详情"></aside></div>`;
+    rows();
+  }else if(view==='sources')sources();
+  else mapping();
+}
+function pages(n,pageNow,per=limit) {
+  const total=Math.max(1,Math.ceil(n/per));
+  return `<div class="pager"><span>共 ${n} 条${n?' · 显示 '+(pageNow*per+1)+'–'+Math.min((pageNow+1)*per,n):''}</span><div class="flex push">${iconBtn('pgPrev','上一页','left',!pageNow)} <b>${pageNow+1} / ${total}</b> ${iconBtn('pgNext','下一页','right',pageNow+1>=total)}</div></div>`;
+}
+const empty=(s,c='')=>`<div class="empty">${icon('search',26)}<p>${esc(s)}</p>${c}</div>`;
+function rows() {
+  const visible=filterJobs();
+  page=Math.max(0,Math.min(page,Math.ceil(visible.length/limit)-1));
+  const part=visible.slice(page*limit,(page+1)*limit);
+  if(!part.some(j=>j.id===selected)) {selected=part[0]?.id;pane='review';}
+  $('rows').innerHTML=`<div class="line tablehead"><span>行号</span><span>标题 / 名称</span><span>任务类型</span><span class="colSource">来源</span><span>状态</span></div>
+    ${part.map(j=>`<button data-act="job" data-id="${j.id}" class="line task ${j.id===selected?'selected':''}" aria-pressed="${j.id===selected}">
+      <span class="num">${j.line}</span>
+      <span class="taskName"><span class="docIcon ${typeOf(j)}">${icon(types[typeOf(j)],16)}</span>
+      <span class="clamp" title="${esc(j.title)}">${esc(j.title||'未命名任务')}${j.files.length?' '+icon('clip',13):''}</span></span>
+      <span class="kind">${kinds[typeOf(j)]}</span>
+      <span class="colSource ${j.count>1?'reused':''}" title="${esc(j.url)}">${esc(j.source)||'—'}${j.count>1?'<small>×'+j.count+'</small>':''}</span>
+      ${flagBadge(j)}</button>`).join('')||empty('没有符合条件的任务',cmd('clear','清除筛选'))}
+    ${pages(visible.length,page)}`;
+  detail(visible);
+}
+function fieldList(fields) {
+  return `<dl>${fields.filter(([k,v])=>v!==''&&v!=null).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+}
+function attachmentList(j){
+  return j.files.length?`<div class="files">${j.attachments.map(a=>`<div class="flex">${icon('clip',15)}${esc(a.name)}<span class="push ${a.state==='名称匹配'?'green':'orange'}">${esc(a.state)}</span></div>`).join('')}
+    ${cmd('folder','选择附件文件夹','file','small')}${demo&&j.id===5?cmd('sample-file','获取示例附件','out','linkish small'):''}
+    <p class="muted">仅按路径、文件名和大小匹配。请另行核实文件内容。</p></div>`:'';
+}
+function preview(j) {
+  const msg=api.manuscript(j);
+  return `<article><h3>${esc(msg.title||'未填写标题')}</h3>${msg.body.map(p=>'<p>'+esc(p)+'</p>').join('')||'<p class="muted">尚无已选正文</p>'}
+    ${msg.attachments.length?'<hr><b>附件</b>'+msg.attachments.map(n=>'<p>'+esc(n)+'</p>').join(''):''}</article>`;
+}
+function notice(s,t='info') {return `<div class="notice ${t}">${icon('alert',16)}<div>${s}</div></div>`;}
+function detail(visible=filterJobs()) {
+  const j=currentJob();
+  if(!j){$('detail').innerHTML=empty('选择任务后在这里查看详情');return;}
+  const index=visible.indexOf(j), blocks=j.review?.blocks||[];
+  const notes=api.blockers(j), fieldPairs=[['原表位置',batch.sheet+' · 第 '+j.line+' 行'],['原文行 / 序位',j.origin+' / '+j.pos],['目标模块',j.module],['操作类型',j.verb],['处理建议',j.action],['事项编号',j.item],['原记录编号',j.existing],['来源编号',j.source],['原文地址',j.url],['采集范围',j.scope],...j.fields,['备注',j.notes.join(' / ')]];
+  const todo=blocks.filter(p=>p.role==='review');
+  let content='';
+  if(pane==='fields') content=fieldList(fieldPairs);
+  else if(pane==='preview')content=(notes.length?notice('当前仅为预览，待定段落暂未计入。','warn'):'')+preview(j)+cmd('textout','导出文稿 TXT','out','small');
+  else {
+    const pending=todo[0];
+    if(pending) content+=`<section class="resolve"><div class="flex">${icon('flag',16)}<strong>第 ${pending.no} 段待判定</strong><span class="push">剩余 ${todo.length} 段</span></div>
+    <p>${esc(pending.text.slice(0,110))}${pending.text.length>110?'…':''}</p>
+    <div class="flex">${cmd('include','计入正文','check','small yes')}${cmd('exclude','排除','x','small')}${cmd('locate','定位段落','','quiet small push')}</div></section>`;
+    const issues=notes.filter(n=>!n.includes('段内容待判定')&&!n.includes('请先补充原文')&&!j.attachments.some(a=>n.startsWith(a.name+' · ')));
+    const hints=[...j.flags.filter(f=>!notes.includes(f)&&!f.startsWith('网址重复引用')&&f!=='含备注或批注'&&f!=='缺原文链接或正文'),...j.notes];
+    if(issues.length)content+=notice(issues.map(esc).join('<br>'),'warn');
+    if(j.count>1)content+=notice(`该来源被引用 ${j.count} 次，已保留每行用途。${cmd('same','查看关联行','','linkish small')}`);
+    if(hints.length)content+=notice(hints.map(esc).join('<br>'));
+    if(j.kind==='article'&&blocks.length){
+      content+=`<div class="flex blockhead"><b>原文分段</b><span class="muted">${blocks.length} 段</span>
+        ${cmd('addstory','更换原文','pen','quiet small push')}</div>
+       <div class="blocks">${blocks.map(p=>`<div class="para ${p.role}" id="p-${p.no}">
+       <span class="pno">${String(p.no).padStart(2,'0')}</span>
+       <span class="excerpt" title="${esc(p.why)}">${esc(p.text)}</span>
+       <select class="role" data-no="${p.no}" title="${esc(p.why)}" aria-label="第 ${p.no} 段分类">${Object.entries(roles).map(([v,n])=>opt(v,n,p.role)).join('')}</select></div>`).join('')}</div>
+       ${j.review.warnings.length?'<details><summary>原文核对提示 · '+j.review.warnings.length+'</summary>'+j.review.warnings.map(w=>'<p>'+esc(w)+'</p>').join('')+'</details>':''}`;
+    }else if(api.needsStory(j)) {
+      content+=`<div class="empty">${icon('doc',28)}<h3>待补充原文</h3><p>粘贴获准使用的文章，或导入本地采集文件。</p>${cmd('addstory','补充原文','plus','primary')}</div>`;
+    }else {
+      if(typeOf(j)==='ref'||typeOf(j)==='image') content+=notice('保留该行的事项关系，需另行核对已有记录。此任务不会生成新增稿件。');
+      content+=fieldList(fieldPairs);
+    }
+    content+=attachmentList(j);
+  }
+  const tabs=[['review','内容复核'],['fields','原始字段'],...(j.kind==='article'?[['preview','稿件预览']]:[])];
+  $('detail').innerHTML=`<div class="detailTop">
+    <div class="flex detailbar">${cmd('backlist','返回清单','left','quiet mobileBack')}<h2>任务详情</h2>
+     <span class="push tiny">第 ${j.line} 行</span>${iconBtn('prev','上一条','left',index<=0)}${iconBtn('next','下一条','right',index<0||index>=visible.length-1)}</div>
+    <div class="subject"><h3>${esc(j.title||'未命名任务')}</h3>${flagBadge(j)}</div>
+    <div class="sub tags">${esc(j.module||'未指定模块')}<em>/</em>${esc(j.action)}${j.url?`<em>/</em>${cmd('same',esc(j.source),'link','linkish small')}`:''}</div>
+    <div class="tabs">${tabs.map(([key,v])=>cmd('pane-'+key,v,'',pane===key?'active':'')).join('')}</div></div>
+    <div class="detailBody" id="scrollbox">${content}</div>
+    <div class="detailFooter"><div class="flex">${cmd('remark',j.remark?'查看备注':'添加备注','note','quiet')}
+    ${j.checked?cmd('undo','撤销复核','','quiet push')+cmd('simulate','模拟存草稿','','primary'):cmd('approve',notes.length?'处理待核项':'确认复核',notes.length?'pen':'check','primary push')}</div></div>`;
+}
+
+
+function sources(){
+  $('workspace').innerHTML=`<section class="panel widePanel"><div class="listTools"><h2>来源索引</h2>
+    <span class="muted">${sourceList.length} 个链接 · ${batch.jobs.filter(j=>j.url).length} 次引用</span>
+    <div class="flex push toolsRight"><label class="toggle"><input id="dup" type="checkbox" ${onlyDup?'checked':''}>仅看重复</label>
+    <label class="search">${icon('search',16)}<input type="search" id="sourceSearch" placeholder="搜索网址、来源或标题" value="${esc(sourceQuery)}"></label></div></div>
+    <div id="sourceRows"></div></section>`;
+  sourceRows();
+}
+function sourceRows(){
+  const list=sourceList.filter(s=>(!onlyDup||s.refs.length>1) && hasText([s.id,s.url,...s.refs.map(j=>j.title)],sourceQuery));
+  sourcePage=Math.max(0,Math.min(sourcePage,Math.ceil(list.length/limit)-1));
+  $('sourceRows').innerHTML=list.slice(sourcePage*limit,sourcePage*limit+limit).map(s=>`<div class="sourceRow">
+   <div class="origin"><span class="docIcon ref">${icon('link',18)}</span>
+    <div><b>${esc(s.id)} · ${esc(s.title||'未命名来源')}</b><div class="url">${esc(s.url)}</div></div></div>
+   <span class="refnum ${s.refs.length>1?'orange':''}">引用 ${s.refs.length} 次</span>
+   <div class="jumps">${s.refs.map(j=>cmd('jump','行 '+j.line+' · '+esc(j.action),'','small',`data-id="${j.id}" title="${esc(j.title)}"`)).join('')}</div></div>`).join('')+pages(list.length,sourcePage);
+  if(!list.length)$('sourceRows').innerHTML=empty('没有匹配的原文链接',cmd('clearSource','重置条件'));
+}
+function mapping(){
+  const schema=model.config.schema;
+  const sample=batch.jobs.find(j=>!Mapping.assess(j,model).skip);
+  $('workspace').innerHTML=`<section class="panel widePanel"><div class="listTools">
+    <h2>${esc(schema.module)}</h2><span class="demo">${schema.site.endsWith('.example.org')?'示例表单':'本地结构'}</span>
+    <div class="flex push toolsRight">${cmd('useform','切换表单','map')}${cmd('load-schema','载入配置','up')}${cmd('save-map','导出映射','out','primary')}</div></div>
+    <div class="mapbody"><p>${esc(schema.site+schema.route)}　·　已匹配 ${model.rules.filter(r=>r.source).length} / ${model.rules.length} 个字段　·　${sample?'以第 '+sample.line+' 行展示样例':'当前没有匹配此模块的任务'}</p>
+    ${!sample?notice('请切换到目标模块，或导入自己的 cms-form-3 表单结构。'):''}
+    <div class="mapRow tablehead"><span>目标字段</span><span>清单来源</span><span>匹配结果</span><span>样例 / 提示</span></div>
+    ${model.rules.map(r=>{
+      const v=sample&&r.source?Mapping.getValue(sample,r.source):'';
+      return `<div class="mapRow"><div><b>${esc(r.label)}</b>${r.required?'<b class="orange"> *</b>':''}<div class="muted">${esc(Mapping.names[r.type])}</div></div>
+        <select aria-label="${esc(r.label)}的来源" data-map="${r.id}" ${r.choices.length?'':'disabled'}>
+        ${opt('','暂不映射',r.source)}${r.choices.map(k=>opt(k,k,r.source)).join('')}</select>
+        <span class="${r.source?'green':r.required?'orange':''}">${esc(r.state)}</span>
+        <div class="muted"><div class="clamp">${esc(v)}</div>${esc(r.why)}</div></div>`;
+    }).join('')}
+    <div class="flex mapFoot">${cmd('reset-map','重置为自动匹配','back')}${cmd('coverage','下载逐行检查 CSV','out','push')}</div>
+    ${model.warnings.length?notice(model.warnings.map(esc).join('<br>')):''}
+    <p class="muted">字段配置与复核进度分别导出。映射不会写入后台，也不会改变原始列或段落选择。</p></div></section>`;
+}
+function importDialog() {
+  show('导入清单',`<button class="droparea" data-act="choose"><span class="statIcon">${icon('up',24)}</span>
+    <b>选择清单或拖放到这里</b><span>XLSX、CSV、TSV、TXT 或进度 JSON</span></button>
+    <p class="muted">表格上限 24 MB，进度文件上限 48 MB。文件始终在本地处理。</p>
+    <div class="flex mapFoot">${cmd('try-example','试读示例 Excel','sheet','linkish')}${cmd('download-example','下载示例','out','linkish')}${cmd('sample','载入演示','back','linkish push')}</div>
+    ${dirty?notice('导入会替换当前工作。'+cmd('save','先导出进度','','linkish small'),'warn'):''}`);
+}
+function selection() {
+  show('确认导入',`<p class="filename">${esc(batchFile)}</p>
+    <label>工作表<select id="sheetChoice">${loadedSheets.map((s,i)=>opt(i,s.name+' · '+s.rows.length+' 行（含表头）',0)).join('')}</select></label>
+    <div class="fields2"><label>识别方式<select id="mode"><option value="auto">自动逐行识别</option><option value="form">统一为表单</option><option value="article">统一为文章</option></select></label>
+    <label>表头行号<input id="header" type="number" min="1" placeholder="自动识别"></label>
+    <label>标题列名<input id="identity" placeholder="如 活动主题"></label>
+    <label>缺省模块<input id="defaultModule" placeholder="仅填充空值"></label></div>
+    <p class="muted">一行一项，多个附件用中文分号分隔。重复来源仍保留各行用途。</p>
+    ${dirty?notice('当前进度将被替换。'+cmd('save','先导出进度','','linkish small'),'warn'):''}`,dialogActions('parse','开始预检'));
+}
+async function readInput(file) {
+  if(!file)return;
+  let data;
+  if(/\.json$/i.test(file.name)){
+    if(file.size>48*1024**2)throw Error('进度文件超过 48 MB');
+    data=api.restore(JSON.parse(await file.text()));
+    batchFile=file.name;loadedSheets=null;
+    show('恢复复核进度',`<p>${esc(file.name)} · ${data.jobs.length} 条任务</p>
+      <p>附件状态为保存时的快照，请再次匹配实际交付的文件夹。字段映射需单独载入。</p>
+      ${dirty?notice('当前进度将被替换。'+cmd('save','先导出进度','','linkish small'),'warn'):''}`,dialogActions('restore','恢复进度'));
+    readInput.pending=data;return;
+  }
+  if(file.size>24*1024**2)throw Error('清单超过 24 MB，请拆分后导入。');
+  if(/\.xlsx$/i.test(file.name)&&!window.DecompressionStream) throw Error('当前浏览器无法解压工作簿，请使用新版 Chrome 或导入 UTF-8 CSV。');
+  loadedSheets=/\.txt$/i.test(file.name)?[Batch.instructions(await file.text())]:await SheetReader.load(file);
+  batchFile=file.name;selection();
+}
+function guide() {
+  show('Excel2CMS 使用指南',`<div class="manual">
+    <h3>用演示清单走完一次复核</h3>
+    <p>选择第 2 行。把“附录”计入正文，打开“稿件预览”检查顺序，再点“确认复核”。点击“模拟存草稿”查看本地回执，再点一次验证重复拦截。第 3、4、9 行使用同一来源，可在来源查重中分别查看。</p>
+    <p>第 6 行可下载虚构报名表，放进单独的文件夹后匹配。第 8 行可用示例原文体验补录。演示预置两条已复核记录。</p>
+    <h3>导入自己的任务</h3>
+    <p>首行写“标题、录入场景、操作类型、目标模块、原文链接、正文、附件”。场景填文章或表单，操作可填新增或关联。关联行再填事项编号。保留前导零的编号请设为文本。</p>
+    <p>有原文链接时，粘贴获准使用的文字，或导入配套扩展生成的来源 JSON。页面不主动访问网址。对照原件核对链接、图片及表格，附件标签统一排列在文末。</p>
+    <h3>复核与导出</h3>
+    <p>“需处理”表示仍有待定段落、缺件或原表问题。“待复核”需要你逐项确认。“已复核”只表示人工看过内容，不代表实际发布。修改内容或重配附件后需再次确认。</p>
+    <p>导出进度 JSON 可以继续工作。清单 CSV 保留原行、来源和核对信息。导出已复核 JSON 只含已确认记录。映射页提供独立配置和逐行检查。</p>
+    <p>所有演示资料均为虚构。清单及导出文件可能包含业务信息，请勿上传到公开仓库。</p></div>`,
+     cmd('download-example','下载示例工作簿','out')+cmd('sample','重新载入演示','back','primary'),true);
+}
+function exportMenu(){
+  const n=api.stats(batch).done;
+  const actions=[
+   ['save','doc','全部复核进度','JSON · '+batch.jobs.length+' 条，可再次导入'],
+   ['csv','sheet','当前清单明细','CSV · 按当前筛选导出 '+filterJobs().length+' 条，含状态与问题'],
+   ['sourcecsv','link','来源索引','CSV · '+sourceList.length+' 个来源及全部引用行号'],
+   ['reviewed','done','已复核内容','JSON · '+n+' 条，含正文、原行和文末附件名称']
+  ];
+  show('导出结果',actions.map(([id,g,name,desc])=>cmd(id,`<div><b>${name}</b><span>${desc}</span></div>${icon('out',16)}`,g,'exportBtn',((id==='reviewed'&&!n)||(id==='csv'&&!filterJobs().length))?'disabled':'')).join('')+
+   '<p class="muted">文件保存到浏览器的下载目录。实际附件不会嵌入，字段配置在映射页导出。</p>');
+}
+function editStory(j) {
+  show('补充原文',`<p class="muted">${esc(j.title)} · 仅更新本行，保留其他来源引用</p>
+    <label>文章标题和正文，每段一行<textarea id="fulltext" rows="9" maxlength="350000" placeholder="粘贴完整原文，包括标题、落款和附文"></textarea></label>
+    <p class="muted">粘贴文字会重新分段并清除本行的原有分类。导入来源 JSON 时，将比对原文链接。</p>
+    <div class="flex">${cmd('articleFile','导入 TXT / 来源 JSON','up','small')}${demo&&j.id===7?cmd('sampleArticle','使用示例原文','','linkish small'):''}</div>`,
+    dialogActions('applyStory','重新分段'));
+}
+function redrawJob(keepScroll=false) {
+  const scroll=$('scrollbox')?.scrollTop||0;
+  const id=selected;
+  dirty=true;header();summary();rows();
+  if(keepScroll&&selected===id&&$('scrollbox'))$('scrollbox').scrollTop=scroll;
+  if(!currentJob()){mobile=false;document.body.classList.remove('focus');}
+}
+function jump(id,clear=false) {
+  if(clear){view='tasks';query='';status=kind='all';}
+  selected=id;page=Math.max(0,Math.floor(filterJobs().findIndex(j=>j.id===id)/limit));
+  mobile=matchMedia('(max-width: 900px)').matches;
+  pane='review';render();
+}
+function confirmReview(j) {
+  if(api.blockers(j).length) {
+    pane='review';detail();
+    if(j.review?.blocks.some(x=>x.role==='review')){document.querySelector('.resolve button')?.focus();return;}
+    if(api.needsStory(j)&&!j.review){editStory(j);return;}
+    const unmatched=j.attachments.some(a=>a.state!=='名称匹配');
+    show('尚有待处理项目',notice(api.blockers(j).map(esc).join('<br>'),'warn')+
+     '<p>需修改表格的项目，请在原清单修正后重新导入。换表前可以导出本次进度。</p>',
+     cmd('close','返回')+(unmatched?cmd('folder','匹配附件','file','primary'):cmd('save','导出进度','out','primary')));
+    return;
+  }
+  const hints=[...j.flags,...j.notes,...(j.review?.warnings||[])];
+  if(j.review?.blocks.some(b=>['file','media'].includes(b.role)))hints.push('稿件中的附件名称和媒体占位已对照原件核实');
+  if(!j.module)hints.push('目标模块未指定');
+  if(hints.length)show('请确认已核对以下内容',notice([...new Set(hints)].map(esc).join('<br>'),'warn')+'<p>确认只记录本行的人工复核状态，不提交后台。</p>',dialogActions('forceReview','确认已核对'));
+  else complete(j);
+}
+function complete(j){
+  api.check(j);modal.close();redrawJob();toast('已记录复核结果 · 未提交后台');
+}
+function setMapping(schema,prev=null,edits) {
+  const next=Mapping.bind(schema,batch,prev,edits);
+  model=next;form=schema;manual=next.config.manual;modal.close();mapping();
+}
+
+
+function choose(el){$(el).value='';$(el).click();}
+function click(button) {
+  const act=button.dataset.act,j=currentJob(),id=Number(button.dataset.id);
+  if(act.startsWith('nav-')||act==='home') {
+    view=act==='home'?'tasks':act.slice(4);mobile=false;render();return;
+  }
+  if(act.startsWith('filter-')) {
+    status=act.slice(7);query='';kind='all';page=0;selected=null;render();return;
+  }
+  if(act.startsWith('pane-')){pane=act.slice(5);detail();return;}
+  switch(act){
+    case 'close':modal.close();break;
+    case 'guide':guide();break;
+    case 'import':importDialog();break;
+    case 'choose':choose('input');break;
+    case 'folder':choose('folder');break;
+    case 'export':exportMenu();break;
+    case 'try-example':{
+      const sample=new File([Uint8Array.from(atob(fixtures.sample),c=>c.charCodeAt(0))],'library.xlsx');
+      readInput(sample).catch(error);break;
+    }
+    case 'download-example':sampleExcel();break;
+    case 'sample':
+      if(dirty) show('重新载入演示',`<p>这将替换当前清单和复核选择。${cmd('save','先导出进度','','linkish small')}</p>`,dialogActions('reset','继续载入'));
+      else example();
+      break;
+    case 'reset':example();break;
+    case 'sample-file':download('报名表.csv',fixtures.attachment,'text/csv;charset=utf-8');break;
+    case 'parse':{
+      const opts={mode:$('mode').value,header:$('header').value,identity:$('identity').value.trim(),module:$('defaultModule').value.trim()};
+      if(opts.header&&!/^[1-9]\d{0,6}$/.test(opts.header))throw Error('表头行号须为正整数');
+      const b=api.fromSheet(loadedSheets[Number($('sheetChoice').value)],opts);
+      init(b,batchFile);loadedSheets=null;toast('已导入 '+b.jobs.length+' 条任务');break;
+    }
+    case 'restore':init(readInput.pending,batchFile);readInput.pending=null;toast('已恢复进度');break;
+    case 'job':jump(id);break;
+    case 'jump':jump(id,true);break;
+    case 'prev':case 'next':{
+      const list=filterJobs(),next=list[list.indexOf(j)+(act==='next'?1:-1)];
+      if(next)jump(next.id);break;
+    }
+    case 'backlist':mobile=false;document.body.classList.remove('focus');break;
+    case 'clear':query='';kind=status='all';page=0;render();break;
+    case 'clearSource':sourceQuery='';onlyDup=false;sourcePage=0;sources();break;
+    case 'pgNext':case 'pgPrev':{
+      const delta=act==='pgNext'?1:-1;
+      if(view==='sources'){sourcePage+=delta;sourceRows();}else{page+=delta;rows();}
+      break;
+    }
+    case 'same':
+      sourceQuery=j.url;sourcePage=0;onlyDup=false;view='sources';mobile=false;render();break;
+    case 'remark':
+      show('复核备注',`<p>${esc(j.title)}</p><textarea aria-label="备注" id="comment" rows="5" maxlength="2000" placeholder="记录本次核对结果或需要交接的事项">${esc(j.remark)}</textarea>`,dialogActions('saveRemark','保存备注'));break;
+    case 'saveRemark':j.remark=$('comment').value.trim();modal.close();redrawJob(true);break;
+    case 'addstory':editStory(j);break;
+    case 'sampleArticle':$('fulltext').value=fixtures.text;break;
+    case 'articleFile':choose('article');break;
+    case 'applyStory':api.setArticle(j,$('fulltext').value);modal.close();pane='review';redrawJob();break;
+    case 'include':case 'exclude':case 'locate':{
+      const p=j.review.blocks.find(b=>b.role==='review');
+      if(act==='locate'){$('p-'+p.no).scrollIntoView({block:'center'});$('p-'+p.no).querySelector('select').focus();break;}
+      api.setRole(j,p.no,act==='include'?'body':'drop');redrawJob();toast('已更新第 '+p.no+' 段的分类');break;
+    }
+    case 'approve':confirmReview(j);break;
+    case 'forceReview':complete(j);break;
+    case 'simulate':simulate(j).catch(error);break;
+    case 'undo':api.check(j,false);redrawJob();toast('已撤销复核');break;
+    case 'save':saveJSON('batch.json',batch);dirty=false;header();toast('已请求下载复核进度');break;
+    case 'reviewed':saveJSON('reviewed.json',api.reviewed(batch));break;
+    case 'sourcecsv':download('sources.csv',Batch.sourceCsv(batch),'text/csv;charset=utf-8');break;
+    case 'csv':download('tasks.csv',api.statusCSV({...batch,jobs:filterJobs()}),'text/csv;charset=utf-8');break;
+    case 'textout':{
+      const r=api.manuscript(j);
+      const fileList=r.attachments.map((s,i)=>'附件 '+(i+1)+'　'+s);
+      download('article-'+j.id+'.txt',[...(j.checked?[]:['〔复核草稿〕']),r.title,...r.body,...fileList].join('\n\n'));break;
+    }
+    case 'useform':{
+      const modules=[...new Set(batch.jobs.map(j=>j.module).filter(Boolean))];
+      show('选择目标表单',`<label>目标模块<select id="moduleChoice">${modules.map(v=>opt(v,v,schemaName())).join('')}${opt('','自定义名称',modules.length?'?':'')}</select></label>
+      <label>自定义模块名<input id="moduleText" placeholder="自定义名称时填写"></label>
+      <label>字段模板<select id="formChoice"><option value="form">文章 · 标题、来源、正文、附件等</option><option value="events">活动 · 名称、电话、地址、日期</option><option value="custom">自定义字段清单</option></select></label>
+      <label>自定义字段，每行一个，星号标记必填<textarea id="fieldText" rows="4" placeholder="标题*&#10;摘要&#10;正文"></textarea></label>
+      <p class="muted">更换后会重置字段选择。附带模板是通用示例，实际站点请使用“载入配置”。</p>`,dialogActions('applyform','应用模板'));break;
+    }
+    case 'applyform':{
+      const module=$('moduleChoice').value||$('moduleText').value.trim();
+      if(!module)throw Error('请填写模块名');
+      const type=$('formChoice').value;
+      const schema={...(fixtures[type]||fixtures.form),module,heading:''};
+      if(type==='custom')schema.fields=$('fieldText').value.trim().split(/\r?\n/).filter(s=>s.trim()).map(label=>({label,type:/附件/.test(label)?'file':/正文/.test(label)?'textarea':/链接|网址/.test(label)?'url':'text'}));
+      setMapping(schema);break;
+    }
+    case 'load-schema':choose('schema');break;
+    case 'save-map':saveJSON('mapping.json',model.config);break;
+    case 'coverage':download('coverage.csv',Mapping.coverage(batch,model),'text/csv;charset=utf-8');break;
+    case 'reset-map':setMapping(form);break;
+  }
+}
+function schemaName(){return model.config.schema.module;}
+document.addEventListener('click',e=>{
+  const target=e.target.closest('button[data-act]');
+  if(target&&!target.disabled){try{click(target);}catch(err){error(err);}}
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='search'){query=e.target.value;page=0;rows();}
+  if(e.target.id==='sourceSearch'){sourceQuery=e.target.value;sourcePage=0;sourceRows();}
+});
+document.addEventListener('change',async e=>{
+  const el=e.target;
+  try{
+    if(el.dataset.map){
+      const edits={...manual,[el.dataset.map]:el.value};
+      setMapping(form,null,edits);
+    }else if(el.dataset.no){
+      api.setRole(currentJob(),Number(el.dataset.no),el.value);redrawJob(true);
+    }else if(el.id==='kind'){kind=el.value;page=0;rows();}
+    else if(el.id==='dup'){onlyDup=el.checked;sourcePage=0;sourceRows();}
+    else if(el.id==='input')await readInput(el.files[0]);
+    else if(el.id==='folder'&&el.files.length) {
+      if(el.files.length>20000)throw Error('附件数量超过 2 万，请分批核对。');
+      const list=Array.from(el.files,f=>({path:(f.webkitRelativePath||f.name).replace(/^[^/]+\//,''),size:f.size}));
+      api.matchFiles(batch,list);modal.close();dirty=true;render();
+      const all=batch.jobs.flatMap(j=>j.attachments);
+      toast('已匹配 '+all.filter(a=>a.state==='名称匹配').length+' / '+all.length+' 个附件引用');
+    }else if(el.id==='schema' && el.files.length) {
+      if(el.files[0].size>2000000)throw Error('字段配置过大');
+      const obj=JSON.parse(await el.files[0].text());
+      if(obj.format==='cms-form-3')setMapping(obj);
+      else if(obj.format==='cms-map-3')setMapping(obj.schema,obj);
+      else throw Error('请选择 cms-form-3 或 cms-map-3 格式的 JSON 文件');
+      toast('已载入字段配置，仅供本地复核');
+    }else if(el.id==='article' && el.files.length) {
+      const file=el.files[0];
+      if(file.size>2000000)throw Error('原文文件过大');
+      const raw=await file.text();
+      if(/\.txt$/i.test(file.name)){$('fulltext').value=raw;return;}
+      api.setArticle(currentJob(),JSON.parse(raw));modal.close();pane='review';redrawJob();
+    }
+  }catch(err){error(err);}
+});
+window.addEventListener('dragover',e=>{
+  e.preventDefault();if(!modal.open && e.dataTransfer.types.includes('Files')) $('drag').hidden=false;
+});
+window.addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drag').hidden=true;});
+window.addEventListener('drop',async e=>{
+  e.preventDefault();$('drag').hidden=true;
+  if(modal.open&&!modal.querySelector('.droparea'))return;
+  try{
+    if(e.dataTransfer.files.length!==1)throw Error('请一次导入一份清单');
+    await readInput(e.dataTransfer.files[0]);
+  }catch(err){error(err);}
+});
+document.addEventListener('keydown',e=>{
+  if(modal.open||e.target.closest('input,select,textarea')||view!=='tasks')return;
+  if(e.key==='Escape'&&mobile){mobile=false;render();}
+  if(['ArrowDown','ArrowUp'].includes(e.key)){
+    const list=filterJobs(),n=list.indexOf(currentJob())+(e.key==='ArrowDown'?1:-1);
+    if(list[n]){e.preventDefault();jump(list[n].id);}
+  }
+});
+window.addEventListener('beforeunload',e=>{if(dirty&&!demo){e.preventDefault();e.returnValue='';}});
+try{
+  const input=JSON.parse($('initial-state').textContent);
+  if(input)init(api.restore(input.batch),input.batch.sheet,false,input.form,input.mapping);
+  else example();
+}catch(err){example();error(err);}
+
+
+})();</script>
+</body></html>
