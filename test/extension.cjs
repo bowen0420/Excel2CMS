@@ -23,7 +23,7 @@ const body=element('article','',{},[heading,element('p','各位读者：'),eleme
   element('footer','页脚')]);
 const url=require('../examples/source.json').url;
 const context={URL,location:{href:url},getComputedStyle:()=>({}),
-  document:{querySelectorAll:s=>s==='article'?[body]:s==='h1,#activity-name'?[heading]:[]}};
+  document:{body,querySelectorAll:s=>s==='article'?[body]:s==='h1,#activity-name'?[heading]:[]}};
 const inspect=vm.runInNewContext(script+'\ninspectCurrent',context);
 const doc=inspect(url);
 assert.equal(doc.format,'excel2cms-source-1');
