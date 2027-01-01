@@ -1,10 +1,16 @@
 # Excel2CMS
 
-**[打开在线演示](https://bowen0420.github.io/Excel2CMS/) · [下载离线应用](https://github.com/bowen0420/Excel2CMS/releases/download/v1.0.0/Excel2CMS.html) · [获取完整源码](https://github.com/bowen0420/Excel2CMS/releases/download/v1.0.0/Excel2CMS-1.0.0.zip) · [版本说明](https://github.com/bowen0420/Excel2CMS/releases/tag/v1.0.0)**
+**[打开在线演示](https://bowen0420.github.io/Excel2CMS/) · [下载离线应用](https://github.com/bowen0420/Excel2CMS/releases/download/v1.1.0/Excel2CMS.html) · [获取完整源码](https://github.com/bowen0420/Excel2CMS/releases/download/v1.1.0/Excel2CMS-1.1.0.zip) · [版本说明](https://github.com/bowen0420/Excel2CMS/releases/tag/v1.1.0)**
 
 [English](README.en.md) · [演示与迁移](docs/demo.md) · [开发者指南](docs/developers.md) · [贡献](CONTRIBUTING.md) · [发行指南](docs/release.md) · [安全与隐私](SECURITY.md)
 
 **把 Excel 里的文章、链接和附件整理成可逐条复核的 CMS 稿件。** 编辑能看见每行使用哪个来源、哪些段落还需要判断、附件最终落在哪里。开发者可以复用同一套解析、映射和草稿回执检查。
+
+## 从网页提取正文
+
+试用时选第 8 行《古籍修复体验课报名通知》，点击 **试读示例网页**。在预览中核对正文、附录、文末的入馆指引和排除的相关阅读，点击 **采用提取结果** 后再判定附录。也可以导入 [示例网页](examples/workshop.html)。
+
+自己的文章可通过 **补充原文** 导入保存的 HTML 或扩展导出的来源 JSON。只接受和清单同址的单篇素材。网页需有绝对 HTTPS 的 canonical 或 og:url 标记。没有来源标记或依赖动态渲染时，可用扩展读取已打开的网页。应用不会自行访问清单链接。[识别规则和命令行用法](docs/extraction.md)
 
 ## 先试一篇
 
@@ -95,6 +101,6 @@ npm start
 
 ## 从 Excel 采编助手 V3.1.3 迁移
 
-Excel2CMS 1.0.0 是独立发行的开源分支，沿用了表格解析、文章边界、任务、字段映射和草稿检查逻辑。已移除客户站点配置与生产写入流程。原有私有部署可继续保留。旧进度和映射的兼容范围见 [迁移说明](docs/demo.md)。
+Excel2CMS 1.1.0 是独立发行的开源分支，沿用了表格解析、文章边界、任务、字段映射和草稿检查逻辑。已移除客户站点配置与生产写入流程。原有私有部署可继续保留。旧进度和映射的兼容范围见 [迁移说明](docs/demo.md)。
 
 按 [MIT 许可](LICENSE) 分发。演示数据均为虚构。使用者需自行确认所处理文章、图片和附件的使用权限。

@@ -1,10 +1,14 @@
 # Excel2CMS
 
-**[Try the live demo](https://bowen0420.github.io/Excel2CMS/) · [Download the offline app](https://github.com/bowen0420/Excel2CMS/releases/download/v1.0.0/Excel2CMS.html) · [Get the source bundle](https://github.com/bowen0420/Excel2CMS/releases/download/v1.0.0/Excel2CMS-1.0.0.zip) · [Release notes](https://github.com/bowen0420/Excel2CMS/releases/tag/v1.0.0)**
+**[Try the live demo](https://bowen0420.github.io/Excel2CMS/) · [Download the offline app](https://github.com/bowen0420/Excel2CMS/releases/download/v1.1.0/Excel2CMS.html) · [Get the source bundle](https://github.com/bowen0420/Excel2CMS/releases/download/v1.1.0/Excel2CMS-1.1.0.zip) · [Release notes](https://github.com/bowen0420/Excel2CMS/releases/tag/v1.1.0)**
 
 [中文说明](README.md) · [Developer guide](docs/developers.md) · [Security](SECURITY.md) · [MIT](LICENSE)
 
 Excel2CMS turns mixed spreadsheet rows into reviewable article and form records. It preserves separate editorial uses of a shared URL, identifies ambiguous article boundaries, checks local file names and previews attachments at the end of the manuscript.
+
+## Extract a web article
+
+Select row 8 and click **试读示例网页** to inspect the detected sections, attachment and excluded recommendations before applying. Use **补充原文** to preview a saved UTF-8 HTML file (absolute HTTPS canonical or og:url required) or an extension source JSON. The source URL must match the current task. The CLI accepts a single S0005.html, S0005.json or S0005.txt per source under `--pages`. Extraction runs locally. Check dynamic content and additional pages by hand. [Example page](examples/workshop.html)
 
 ## Try the offline demo
 
