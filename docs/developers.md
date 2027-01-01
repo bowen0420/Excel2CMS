@@ -100,7 +100,7 @@ console.log(Mapping.coverage(b, m))
 ## 本地文本与数据格式
 
 - `excel-cms-1` 是工作进度，含原始字段、段落、状态和备注。不要当作公开演示数据。
-- `excel2cms-source-1` 是可导入单篇的原文段落。见 [source.json](../examples/source.json)。`--pages` 读取的则是 `S0005.txt` 一类本地文件，首行必须与该来源 URL 一致。
+- `excel2cms-source-1` 是可导入单篇的原文段落。见 [source.json](../examples/source.json)。`--pages` 可读取同编号的 TXT、静态网页或来源 JSON，见 [网页正文提取](extraction.md)。
 - `excel2cms-review-1` 交付已复核记录，正文为段落数组，附件单独放在末尾。媒体是文本占位，表格需对照原件。
 - `cms-form-3` 为表单结构。`cms-map-3` 为复用配置，含表单快照、列名和人工选择。导出它们前检查是否涉及内部站点。
 - `bin/article.py` 的校对快照是另一种格式。详见 [演示与迁移](demo.md)。
