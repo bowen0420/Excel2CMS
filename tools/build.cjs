@@ -10,14 +10,17 @@ const bundle = ids.map(name=>{
   const js=read('src/'+name+'.cjs');
   return 'modules["./'+name+'.cjs"]=(function(module,require){\n'+js+'\nreturn module.exports;\n})({},load);';
 }).join('\n');
+const inspector = 'modules["../extension/inspect.js"]=(function(module){\n'+
+  read('extension/inspect.js')+'\nreturn module.exports;\n})({});';
 const fixtures = {
+  webpage:read('examples/workshop.html'),
   csv:read('examples/library.csv'), sample:fs.readFileSync(path.join(base,'examples/library.xlsx')).toString('base64'),
   form:JSON.parse(read('examples/form.json')), events:JSON.parse(read('examples/event-form.json')),
   text:read('examples/article.txt'), attachment:read('examples/attachments/报名表.csv')
 };
 const script = [
   "(()=>{'use strict';const modules=Object.create(null);function load(n){if(!Object.hasOwn(modules,n))throw Error('Unknown module '+n);return modules[n]}",
-  bundle,"const api=load('./index.cjs');", 'const fixtures='+inline(fixtures)+';',
+  inspector,bundle,"const api=load('./index.cjs');", 'const fixtures='+inline(fixtures)+';',
   read('web/icons.js'), read('web/mock.js'), read('web/app.js'), '})();'
 ].join('\n');
 if (/<\/script/i.test(script)) throw Error('Unexpected script terminator');
