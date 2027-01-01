@@ -1,0 +1,88 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const os=require('node:os');
+const path=require('node:path');
+const {spawnSync}=require('node:child_process');
+const api=require('..');
+const cwd=path.resolve(__dirname,'..');
+const root=fs.mkdtempSync(path.join(os.tmpdir(),'excel2cms-test-'));
+const file=n=>path.join(root,n);
+const read=n=>fs.readFileSync(file(n),'utf8');
+const json=n=>JSON.parse(read(n));
+function run(exe,args,status=0){
+  const x=spawnSync(exe,args,{cwd,encoding:'utf8'});
+  if(x.error)throw x.error;
+  assert.equal(x.status,status,x.stderr||x.stdout);
+  return x.stdout;
+}
+const cli=(args,status)=>run(process.execPath,['bin/excel2cms.cjs',...args],status);
+const article=(args,status)=>run(process.platform==='win32'?'python':'python3',['-I','-B','bin/article.py',...args],status);
+const book='examples/library.xlsx';
+try{
+  const sheets=JSON.parse(cli([book,'--list']));
+  assert.deepEqual(sheets,[{sheet:'采编清单',rows:13},{sheet:'活动表单',rows:3}]);
+  cli([book,'--out',file('fail')],1);
+  assert.ok(!fs.existsSync(file('fail')));
+  const basic=[book,'--sheet','采编清单','--files','examples/attachments','--pages','examples/pages',
+    '--form','examples/form.json','--out',file('out')];
+  const info=JSON.parse(cli(basic));
+  assert.equal(info.tasks,12);
+  assert.deepEqual(info.review,{all:12,hold:2,ready:10,done:0});
+  assert.equal(info.withHints,6);
+  assert.equal(info.sources,7);
+  assert.equal(info.submitted,0);
+  assert.equal(info.mapped.matched,5);
+  const b=api.restore(json('out/batch.json'));
+  assert.deepEqual(api.stats(b),{all:12,hold:2,ready:10,done:0});
+  assert.equal(b.jobs[4].attachments[0].state,'名称匹配');
+  assert.equal(b.jobs[6].review.method,'S0005.txt');
+  assert.equal(b.jobs[7].line,9);
+  assert.equal(json('out/reviewed.json').records.length,0);
+  assert.match(read('out/sources.csv'),/3、4、9/);
+  assert.match(read('out/review-status.csv'),/状态/);
+  assert.match(read('out/execution-check.csv'),/草稿动作/);
+  assert.match(read('out/review.html'),/id="initial-state">\{"batch":/);
+  const original=read('out/batch.json');
+  cli(basic,1);
+  assert.equal(read('out/batch.json'),original);
+  api.check(b.jobs[1]);
+  fs.writeFileSync(file('resume.json'),JSON.stringify(b));
+  const resumed=JSON.parse(cli([file('resume.json'),'--form','examples/form.json',
+    '--mapping',file('out/mapping.json'),'--out',file('resumed')]));
+  assert.equal(resumed.mapped.reused,true);
+  assert.equal(json('resumed/reviewed.json').records[0].id,2);
+  cli([book,'--sheet','活动表单','--form','examples/event-form.json','--out',file('events')]);
+  assert.match(read('events/mapping.csv'),/多列冲突/);
+  assert.match(read('events/execution-check.csv'),/冲突/);
+  cli(['examples/library.csv','--limit','2','--out',file('mini')]);
+  assert.equal(json('mini/batch.json').jobs.length,2);
+  const title='</script><b>测试</b>$&';
+  fs.writeFileSync(file('sample.csv'),'标题,操作\n'+title+',新增');
+  cli([file('sample.csv'),'--out',file('sample')]);
+  const report=read('sample/review.html');
+  assert.ok(!report.includes(title));
+  assert.equal(JSON.parse(report.match(/id="initial-state">([^<]+)</)[1]).batch.jobs[0].title,title);
+  fs.mkdirSync(file('wrong'));
+  fs.writeFileSync(file('wrong/S0005.txt'),'https://example.org/other\n各位读者：');
+  cli(['examples/library.csv','--pages',file('wrong'),'--out',file('guard')]);
+  assert.equal(json('guard/batch.json').jobs[6].review,null);
+  const snap='examples/snapshot.json';
+  article(['render',snap,file('fragment.html')]);
+  const html=read('fragment.html');
+  assert.ok(html.indexOf('2027年4月1日')>0 && html.indexOf('<a href')>html.indexOf('2027年4月1日'));
+  article(['render',snap,file('fragment.html')],1);
+  const preview=require('../examples/snapshot.json');
+  fs.writeFileSync(file('preview.json'),JSON.stringify(preview));
+  article(['check',snap,file('preview.json')]);
+  preview.files[0].position='top';
+  fs.writeFileSync(file('preview.json'),JSON.stringify(preview));
+  assert.match(article(['check',snap,file('preview.json')],2),/附件未置于全文之后/);
+  assert.equal(JSON.parse(run(process.execPath,['examples/extend.cjs'])).length,1);
+  const mock=JSON.parse(run(process.execPath,['examples/draft.cjs']));
+  assert.equal(mock.writes,1);
+  assert.equal(mock.again[0].action,'skip');
+  console.log('通过 · XLSX 两表、CSV、续审、字段配置、输出保护、素材校验、附件位置和两个扩展示例');
+} finally {
+  fs.rmSync(root,{recursive:true,force:true});
+}
