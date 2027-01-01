@@ -211,6 +211,16 @@ dialog>footer{border:0;border-top:1px solid var(--line);justify-content:flex-end
 .tags{flex-wrap:wrap;overflow-wrap:anywhere;max-height:4.8em;overflow:auto}
 .detailFooter .flex{flex-wrap:wrap;gap:6px}
 @media(max-width:420px){.detailFooter .primary{min-width:94px;padding-inline:9px}.detailFooter button{font-size:12px}.detailFooter{padding-inline:12px}.detailFooter svg{width:14px}.rightnav button span{font-size:12px}.mapFoot .linkish{font-size:12px}}
+.capture-drop,.capture-stats{border:1px solid #bde1d6;border-radius:12px;background:#f0faf6;padding:14px;margin-bottom:16px;color:#106650}
+.capture-drop button{margin:2px}
+.capture-drop p,.capture-stats p{font-size:13px;margin:8px 0 0}
+.capture-list{margin:12px 0;padding:0;max-height:42vh;overflow:auto;border-block:1px solid var(--line)}
+.capture-list li{display:grid;grid-template-columns:60px 1fr;gap:8px;align-items:start;padding:9px 2px}
+.capture-list li+li{border-top:1px solid var(--line)}
+.capture-list span{color:#08664e;background:#edf8f5;font-size:12px;text-align:center;padding:3px;border-radius:5px}
+.capture-list .capture-review span{color:#92530e;background:#fff2d9}
+.capture-list .capture-drop{margin:0;background:transparent;border:0}
+.capture-list .capture-drop,.capture-list .capture-drop span{color:#64737b}
 </style>
 </head>
 <body>
@@ -222,17 +232,194 @@ dialog>footer{border:0;border-top:1px solid var(--line);justify-content:flex-end
 </div></header>
 <main class="frame">
 <div id="heading"></div><div id="summary"></div><div id="workspace"></div>
-<footer class="end"><span>Excel2CMS <b>v1.0.0</b></span><span>数据仅保留在当前页面，离开前请导出进度。</span></footer>
+<footer class="end"><span>Excel2CMS <b>v1.1.0</b></span><span>数据仅保留在当前页面，离开前请导出进度。</span></footer>
 </main>
 <dialog id="modal" aria-labelledby="modal-title"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <input hidden type="file" id="input" accept=".xlsx,.csv,.tsv,.json,.txt">
 <input hidden type="file" id="folder" webkitdirectory multiple>
 <input hidden type="file" id="schema" accept=".json">
-<input hidden type="file" id="article" accept=".json,.txt">
+<input hidden type="file" id="article" accept=".json,.txt,.html,.htm">
 <div id="drag" hidden>松开以导入清单</div>
 <script type="application/json" id="initial-state">null</script>
 <script>(()=>{'use strict';const modules=Object.create(null);function load(n){if(!Object.hasOwn(modules,n))throw Error('Unknown module '+n);return modules[n]}
+modules["../extension/inspect.js"]=(function(module){
+'use strict';
+
+// Chrome serializes this function on its own. The workbench passes an inert
+// template fragment and the CLI passes a plain tree made by html_tree.py.
+function inspectCurrent(expected, saved = null) {
+  try {
+    const fail = msg => { throw Error(msg); };
+    const live = saved === null;
+    const here = new URL(live ? location.href : expected);
+    if (here.href !== expected || here.protocol !== 'https:' || here.username || here.password ||
+        here.hash || here.port || !here.hostname.includes('.') || /^[0-9.]+$/.test(here.hostname) ||
+        /(?:\.local|\.internal|\.lan|\.corp|\.localhost)$/.test(here.hostname) ||
+        /\/(?:admin|login|signin|console|manage|account|inbox|auth|oauth|private)(?:\/|\.|$)/i.test(decodeURIComponent(here.pathname)) ||
+        [...here.searchParams].some(([k,v]) => !/^(?:id|page|article_id|p)$/i.test(k) || !/^\d{1,12}$/.test(v))) {
+      fail('需要不含身份参数的公开 HTTPS 永久链接。');
+    }
+    const clean = s => String(s || '').replace(/[\s\u200b\ufeff]+/g,' ').trim();
+    const attr = (el,k) => el.getAttribute ? el.getAttribute(k) : el.attrs?.[k] ?? null;
+    const hidden = el => {
+      if (el.hidden || attr(el,'hidden') != null || attr(el,'aria-hidden') === 'true' ||
+          /(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0(?:\.0+)?)\s*(?:!important)?\s*(?:$|;)/i.test(attr(el,'style')||'')) return true;
+      if (!live) return false;
+      const s = getComputedStyle(el);
+      return s.display === 'none' || s.visibility === 'hidden' || s.visibility === 'collapse' ||
+        s.opacity === '0' || (s.display !== 'contents' && !el.getClientRects().length);
+    };
+    const filePattern = /\.(?:pdf|docx?|xlsx?|pptx?|zip|rar|7z|csv|od[tp]|ofd|wps|rtf|txt)(?:[?#]|$)/i;
+    const roots = [], headings = [], canonical = [], metaTitles = [], attachments=[];
+    let count=0, chars=0, pages=false, serial=0;
+    const children = el => el.childNodes || [];
+    const isNoise = /(?:^|[\s_-])(?:breadcrumb[s]?|sidebar|related|recommend(?:ed)?|advert(?:isement)?|ads?|share|social|toolbar|copyright|comments?|menu|nav(?:igation)?|footer|pager|pagination|page-next|print-btn)(?:$|[\s_-])/i;
+    const isStrong = /(?:^|\s)(?:js_content|trs_editor|article[_-]?(?:detail[_-]?)?(?:body|content|text)|post[_-]?(?:body|content)|entry-content|rich_media_content|news[_-]?(?:text|content)|zwgk_content|content正文|detail[_-]?content|zoom)(?:$|\s)/i;
+    function collect(el,depth=0,chrome=false,inLink=false) {
+      if (++count>50000 || depth>100) fail('页面过于复杂，请先选取单篇文章。');
+      if (el.nodeType===3) {
+        const text=el.nodeValue || '';
+        if ((chars+=text.length)>2000000) fail('网页文字过长。');
+        const len=chrome?0:clean(text).length;
+        return {tag:'#',text,len,links:inLink?len:0,lines:0};
+      }
+      const tag=el.localName || 'fragment';
+      const get=k=>attr(el,k)||'';
+      if (tag==='input' && /^password$/i.test(get('type'))) fail('请勿在登录页面操作。');
+      if (tag==='link' && /\bcanonical\b/i.test(get('rel'))) canonical.push(get('href'));
+      if (tag==='meta' && get('property').toLowerCase()==='og:url') canonical.push(get('content'));
+      if (tag==='meta' && get('property').toLowerCase()==='og:title') metaTitles.push(clean(get('content')));
+      if (tag==='link' && /\bnext\b/i.test(get('rel'))) pages=true;
+      if (/^(?:script|style|title|template|noscript|input|button|select|object|link|meta|base|option|dialog)$/.test(tag)) return;
+      if (el.nodeType!==11 && el.nodeType!==9 && (el.nodeType!==1 || hidden(el))) return;
+      if (tag==='form') return;
+      const names=(get('id')+' '+get('class')).toLowerCase();
+      const role=get('role');
+      if (/(?:^|\s)(?:pagination|pager|page-next)(?:$|\s)/.test(names) ||
+          (tag==='a' && /\bnext\b/i.test(get('rel')))) pages=true;
+      chrome ||= /^(?:nav|aside|footer)$/.test(tag) || /^(?:navigation|complementary|contentinfo|banner)$/.test(role) || isNoise.test(names);
+      const node={tag,chrome,kids:[],len:0,links:0,lines:0,start:serial++};
+      node.title=tag==='h1'||get('id')==='activity-name'||/^(?:article|news|post)[_-]?title$/i.test(get('class'));
+      node.media=/^(?:img|video|audio|canvas|svg|iframe|embed)$/.test(tag);
+      if (node.media) node.alt=clean(get('alt')).slice(0,300);
+      node.link=tag==='a' && !!get('href');
+      node.file=node.link && (attr(el,'download')!=null || filePattern.test(get('href')));
+      node.editable=tag==='textarea' || el.isContentEditable || /^(?:true|plaintext-only)$/i.test(get('contenteditable')) || attr(el,'contenteditable')==='';
+      if (!node.media && !node.editable) for (const child of children(el)) {
+        const n=collect(child,depth+1,chrome,inLink||node.link);
+        if (!n) continue;
+        node.kids.push(n);
+        node.len+=n.len; node.lines+=n.lines; node.links+=n.links;
+        if (n.editable) node.editable=true;
+        if (n.media || n.link || n.rich) node.rich=true;
+      }
+      node.end=serial;
+      if (chrome) return node;
+      if (node.file) attachments.push(node);
+      if (node.title && node.len) headings.push(node);
+      if (tag==='p' && node.len>node.links) ++node.lines;
+      const strong=isStrong.test(names) || /\barticleBody\b/i.test(get('itemprop'));
+      const article=tag==='article'||role==='article';
+      const main=tag==='main'||role==='main';
+      const prose=node.len-node.links;
+      if ((strong||article||main||/^(?:div|section|td|body|fragment)$/.test(tag)) &&
+          (prose>0 && node.links<=node.len*0.6) &&
+          (strong||article||main||node.lines>=2||prose>=90)) {
+        const signal = strong ? 115 : article ? 95 : main ? 48 : tag==='body'||tag==='fragment' ? -12 : 0;
+        const score=signal + Math.min(50,node.lines*10) + Math.min(prose,1200)/24 - 90*node.links/node.len;
+        roots.push({node,score,method:strong?'正文标记':article?'文章区域':main?'主内容区':'段落密度',explicit:strong||article});
+      }
+      return node;
+    }
+    if ((live ? document : saved).querySelectorAll?.('input[type=password]').length) fail('请勿在登录页面操作。');
+    const tree=live ? document.body : saved;
+    if (!tree) fail('页面尚未加载完成。');
+    if (live) {
+      for (const e of document.querySelectorAll('meta[property="og:title"]')) metaTitles.push(clean(attr(e,'content')));
+      if (document.querySelectorAll('link[rel=next]').length) pages=true;
+    }
+    collect(tree);
+    if (!live) {
+      if (!canonical.length) fail('保存的 HTML 缺少 canonical 或 og:url 来源标记，请改用扩展导出 JSON。');
+      for (const value of canonical) {
+        let verified=false;
+        try { verified=/^https:\/\//i.test(value) && new URL(value).href===here.href; } catch {}
+        if (!verified) fail('网页标注的原文链接与任务不匹配，请核实来源。');
+      }
+    }
+    roots.sort((a,b)=>b.score-a.score || a.node.len-b.node.len);
+    if (!roots.length) fail('没有足够的正文内容，请打开单篇详情页或粘贴原文。');
+    const top=roots[0], root=top.node;
+    const within=(a,b)=>a.start<=b.start && b.start<a.end;
+    // Compare independent siblings, not the same text in nested wrappers.
+    let last=null;
+    for (const {node} of roots.filter(r=>r.explicit||r.score>=top.score-9).sort((a,b)=>a.node.start-b.node.start)) {
+      if (last && !within(last,node)) fail('存在多篇相近的候选正文，请打开单篇详情页。');
+      last=node;
+    }
+    if (root.editable) fail('候选正文包含可编辑区域，请改用只读详情页。');
+    const flat=n=>n.tag==='#'?n.text:n.kids.map(flat).join(n.tag==='tr'?' | ':n.tag==='table'||n.tag==='tbody'||n.tag==='thead'?' / ':'');
+    const blocks=[];
+    let total=0, buf='', linked=false, zone=false, title=false;
+    function add(value,kind='text',links=false) {
+      const text=clean(value);
+      if (!text) return;
+      if ((total+=text.length)>350000 || blocks.length>=3500) fail('文章过长，请分段核对。');
+      const b={kind,text};
+      if (zone) b.zone='chrome';
+      if (links) b.links=['待核'];
+      blocks.push(b);
+    }
+    function flush() {
+      add(buf,title?'h1':linked?'link':'text',linked);
+      buf='';linked=false;
+    }
+    function walk(n) {
+      if (n.tag==='#') {buf+=n.text;return;}
+      const separate=n.chrome!==zone || n.file || n.media || n.title ||
+        /^(?:p|div|section|article|header|li|ul|ol|h[1-6]|table|br|hr|blockquote|pre|figure|figcaption|nav|aside|footer|dt|dd)$/.test(n.tag);
+      if (separate) flush();
+      const oldZone=zone,oldTitle=title;
+      zone=n.chrome; title||=n.title;
+      if (n.file) {
+        add(clean(flat(n)) || '〔无文字附件，请对照原页〕','file',true);
+        if (n.rich) add('附件包含媒体，请核对原件','media');
+      } else if (n.media) add('〔'+n.tag+'〕 '+(n.alt||'核对原件'),'media');
+      else if (n.tag==='table') {
+        add(flat(n),'table');
+        if (n.rich) add('表格含媒体或链接，核对原件','media');
+      } else {
+        if (n.link) {linked=true;if (!clean(flat(n))) buf+='〔无文字链接〕';}
+        for (const child of n.kids) walk(child);
+      }
+      if (separate) flush();
+      zone=oldZone;title=oldTitle;
+    }
+    if (!headings.some(h=>within(root,h))) {
+      if (headings.length===1) add(flat(headings[0]),'h1');
+      else if (metaTitles.length===1) add(metaTitles[0],'h1');
+    }
+    walk(root);
+    flush();
+    // Some CMS templates place the download panel next to the body.
+    const parent=roots.filter(r=>r.node!==root && within(r.node,root) && ['文章区域','主内容区'].includes(r.method))
+      .sort((a,b)=>b.node.start-a.node.start)[0]?.node;
+    if (parent) for (const attachment of attachments) {
+      if (within(parent,attachment) && !within(root,attachment)) walk(attachment);
+    }
+    if (pages) add('下一页（请核查分页）','pagination');
+    if (!blocks.some(b=>!b.zone && ['text','table','link'].includes(b.kind))) fail('只发现标题或附件，请手动核对原文。');
+    return {format:'excel2cms-source-1',url:here.href,blocks,
+      extraction:{method:top.method,origin:live?'browser':'html',pagination:pages,
+        characters:blocks.filter(b=>!b.zone && b.kind==='text').reduce((sum,b)=>sum+b.text.length,0)}};
+  } catch(err) {return {error:err.message};}
+}
+
+if (typeof module!=='undefined') module.exports=inspectCurrent;
+
+return module.exports;
+})({});
 modules["./SheetReader.cjs"]=(function(module,require){
 'use strict';
 
@@ -1206,6 +1393,14 @@ const Boundary = require('./Boundary.cjs');
 const Batch = require('./Batch.cjs');
 const Mapping = require('./Mapping.cjs');
 const Flow = require('./Flow.cjs');
+const inspectCurrent = require('../extension/inspect.js');
+function extractArticle(snapshot,url) {
+  if(!snapshot || typeof snapshot!=='object' || ![1,9,11].includes(snapshot.nodeType))
+    throw Error('请传入离线网页节点树');
+  const result=inspectCurrent(url,snapshot);
+  if(result.error)throw Error(result.error);
+  return result;
+}
 const labels = { hold: '需处理', ready: '待复核', done: '已复核' };
 const roles = {title:'标题',meta:'元数据',body:'正文',file:'附件',media:'媒体',drop:'排除',review:'待定'};
 
@@ -1299,7 +1494,11 @@ function setArticle(job, input) {
       return out;
     });
   }
-  job.review=Batch.classify(blocks,job.title,typeof input==='string'?'手动提供的原文':'浏览器采集文本');
+  const meta=input?.extraction;
+  const method=['正文标记','文章区域','主内容区','段落密度'].includes(meta?.method)?meta.method:'';
+  const origin=typeof input==='string'?'手动提供的原文':meta?.origin==='html'?'离线网页':'浏览器采集文本';
+  job.review=Batch.classify(blocks,job.title,origin+(method?' · '+method:''));
+  if(meta?.origin==='html') job.review.warnings.push('保存的网页只解析静态内容，请核对隐藏区、分页及动态加载部分。');
   job.flags=job.flags.filter(t=>t!=='缺原文链接或正文');
   job.checked=false;
 }
@@ -1368,13 +1567,13 @@ function createPipeline({rules=[], exporters={}}={}) {
     }
   };
 }
-module.exports={SheetReader,Boundary,Batch,Mapping,Flow,fromText,fromSheet,restore,roles,labels,
+module.exports={extractArticle,SheetReader,Boundary,Batch,Mapping,Flow,fromText,fromSheet,restore,roles,labels,
   references,needsStory,blockers,status,stats,check,setRole,setArticle,matchFiles,manuscript,reviewed,statusCSV,createPipeline,prepareDraft};
 
 return module.exports;
 })({},load);
 const api=load('./index.cjs');
-const fixtures={"csv":"﻿标题,录入场景,操作类型,目标模块,事项编号,原文链接,栏目名称,正文,附件,备注\r\n春日阅读节活动安排,文章,新增文章,图书馆资讯,,https://library.example.org/reading-festival,活动预告,\"春日阅读节活动安排\n来源：星屿图书馆\n各位读者：\n4 月 12 日至 20 日，星屿图书馆将在一楼中庭举办春日阅读节。活动免费开放，欢迎携书参加。\n星屿图书馆\n2027年4月1日\n附录：周末共读书目\n相关阅读\",,\r\n城市书房开放时间调整,文章,新增文章,图书馆资讯,,https://library.example.org/hours,场馆公告,\"城市书房开放时间调整\n来源：星屿图书馆\n各位读者：\n自 4 月 8 日起，城市书房每日开放时间调整为 9:00 至 21:00，周一上午闭馆整理。\n星屿图书馆\n相关阅读\",,\r\n城市书房自助借阅服务,文章,关联,服务指南,SVC-007,https://library.example.org/hours,办事指南,,,\r\n亲子绘本共读工作坊,表单,新增,活动报名,EV-014,,少儿活动,,,请核对参与人数\r\n志愿者招募与服务指南,文章,新增文章,图书馆资讯,,https://library.example.org/volunteers,志愿服务,\"志愿者招募与服务指南\n来源：星屿图书馆\n各位读者：\n志愿服务岗位包括图书整理、读者引导与活动协助。请下载文末报名表。\n星屿图书馆\n相关阅读\",报名表.csv,\r\n四月新书推荐 · 自然观察,文章,新增文章,图书馆资讯,,https://library.example.org/books-april,好书推荐,\"四月新书推荐 · 自然观察\n来源：星屿图书馆\n这个春天，从认识身边的一棵树开始。自然主题新书已在二楼专题书架上架。\n欢迎在留言卡上写下你的观察。\n相关阅读\",,\r\n古籍修复体验课报名通知,文章,新增文章,图书馆资讯,,https://library.example.org/workshop,活动预告,,,\r\n夜间自习区域使用说明,文章,关联,服务指南,SVC-018,https://library.example.org/hours,办事指南,,,\r\n周末诗歌朗读会,表单,新增,活动报名,EV-016,,读者沙龙,,,\r\n流动图书车四月停靠点,文章,新增文章,图书馆资讯,,https://library.example.org/bus,场馆公告,\"流动图书车四月停靠点\n来源：星屿图书馆\n各位读者：\n每周三下午，流动图书车将依次停靠花园广场与河边驿站。\n以下无正文\n星屿图书馆\n相关阅读\",,\r\n借阅证线上续期指南,文章,新增文章,图书馆资讯,,https://library.example.org/renew,办事指南,\"借阅证线上续期指南\n来源：星屿图书馆\n各位读者：\n请在读者中心打开借阅证，核对有效期后提交续期申请。\n相关阅读\",,\r\n旧书交换集市摊位登记,表单,新增,活动报名,EV-020,,读者沙龙,,,\r\n","sample":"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","form":{"format":"cms-form-3","module":"图书馆资讯","site":"https://cms.example.org","route":"/news/new","heading":"新建图书馆资讯","page":"add","actions":["预览","保存草稿"],"fields":[{"label":"文章标题","type":"text","required":true,"maxLength":80},{"label":"来源网址","type":"url"},{"label":"发布栏目","type":"select","required":true,"options":["场馆公告","活动预告","志愿服务","好书推荐","办事指南"]},{"label":"文章内容","type":"richtext","required":true},{"label":"上传附件","type":"file","multiple":true,"accept":".csv,.pdf,.docx"},{"label":"审核状态","type":"text","readOnly":true}]},"events":{"format":"cms-form-3","module":"活动报名","site":"https://cms.example.org","route":"/events/add","page":"add","actions":["保存草稿"],"fields":[{"label":"项目名称","type":"text","required":true},{"label":"联系方式","type":"tel","required":true},{"label":"服务地址","type":"text"},{"label":"活动日期","type":"date"}]},"text":"古籍修复体验课报名通知\n各位读者：\n本期体验课将介绍古籍补纸与装订，欢迎到馆报名。\n相关阅读\n","attachment":"﻿报名编号,服务时段\nDEMO-01,周六上午\n"};
+const fixtures={"webpage":"\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\u003chead>\n\u003cmeta charset=\"utf-8\">\n\u003ctitle>活动预告 · 星屿图书馆\u003c/title>\n\u003clink rel=\"canonical\" href=\"https://library.example.org/workshop\">\n\u003c/head>\n\u003cbody>\n\u003cnav>\u003ca href=\"/\">首页\u003c/a> / 活动预告\u003c/nav>\n\u003cmain>\n\u003ch1>古籍修复体验课报名通知\u003c/h1>\n\u003csection class=\"entry-content\">\n  \u003cp>来源：星屿图书馆\u003c/p>\n  \u003cp>各位读者：\u003c/p>\n  \u003cp>本期体验课将介绍古籍补纸与装订，请携带读者证到馆。\u003c/p>\n  \u003ctable>\u003ctr>\u003cth>时间\u003c/th>\u003cth>地点\u003c/th>\u003c/tr>\u003ctr>\u003ctd>4 月 18 日\u003c/td>\u003ctd>修复室\u003c/td>\u003c/tr>\u003c/table>\n  \u003cp>课程结束后可带走自己的练习纸样。\u003c/p>\n  \u003cp>星屿图书馆\u003c/p>\u003cp>2027年4月2日\u003c/p>\n  \u003cp>附录：请提前十分钟到达。\u003c/p>\n  \u003cdiv>\u003ca href=\"guide.pdf\">入馆指引.pdf\u003c/a>\u003c/div>\n  \u003caside class=\"related\">\u003ca href=\"/other\">相关阅读 · 往期活动\u003c/a>\u003c/aside>\n\u003c/section>\n\u003c/main>\n\u003cfooter>演示页面 · 不提供实际报名\u003c/footer>\n\u003c/body>\n\u003c/html>\n","csv":"﻿标题,录入场景,操作类型,目标模块,事项编号,原文链接,栏目名称,正文,附件,备注\r\n春日阅读节活动安排,文章,新增文章,图书馆资讯,,https://library.example.org/reading-festival,活动预告,\"春日阅读节活动安排\n来源：星屿图书馆\n各位读者：\n4 月 12 日至 20 日，星屿图书馆将在一楼中庭举办春日阅读节。活动免费开放，欢迎携书参加。\n星屿图书馆\n2027年4月1日\n附录：周末共读书目\n相关阅读\",,\r\n城市书房开放时间调整,文章,新增文章,图书馆资讯,,https://library.example.org/hours,场馆公告,\"城市书房开放时间调整\n来源：星屿图书馆\n各位读者：\n自 4 月 8 日起，城市书房每日开放时间调整为 9:00 至 21:00，周一上午闭馆整理。\n星屿图书馆\n相关阅读\",,\r\n城市书房自助借阅服务,文章,关联,服务指南,SVC-007,https://library.example.org/hours,办事指南,,,\r\n亲子绘本共读工作坊,表单,新增,活动报名,EV-014,,少儿活动,,,请核对参与人数\r\n志愿者招募与服务指南,文章,新增文章,图书馆资讯,,https://library.example.org/volunteers,志愿服务,\"志愿者招募与服务指南\n来源：星屿图书馆\n各位读者：\n志愿服务岗位包括图书整理、读者引导与活动协助。请下载文末报名表。\n星屿图书馆\n相关阅读\",报名表.csv,\r\n四月新书推荐 · 自然观察,文章,新增文章,图书馆资讯,,https://library.example.org/books-april,好书推荐,\"四月新书推荐 · 自然观察\n来源：星屿图书馆\n这个春天，从认识身边的一棵树开始。自然主题新书已在二楼专题书架上架。\n欢迎在留言卡上写下你的观察。\n相关阅读\",,\r\n古籍修复体验课报名通知,文章,新增文章,图书馆资讯,,https://library.example.org/workshop,活动预告,,,\r\n夜间自习区域使用说明,文章,关联,服务指南,SVC-018,https://library.example.org/hours,办事指南,,,\r\n周末诗歌朗读会,表单,新增,活动报名,EV-016,,读者沙龙,,,\r\n流动图书车四月停靠点,文章,新增文章,图书馆资讯,,https://library.example.org/bus,场馆公告,\"流动图书车四月停靠点\n来源：星屿图书馆\n各位读者：\n每周三下午，流动图书车将依次停靠花园广场与河边驿站。\n以下无正文\n星屿图书馆\n相关阅读\",,\r\n借阅证线上续期指南,文章,新增文章,图书馆资讯,,https://library.example.org/renew,办事指南,\"借阅证线上续期指南\n来源：星屿图书馆\n各位读者：\n请在读者中心打开借阅证，核对有效期后提交续期申请。\n相关阅读\",,\r\n旧书交换集市摊位登记,表单,新增,活动报名,EV-020,,读者沙龙,,,\r\n","sample":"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","form":{"format":"cms-form-3","module":"图书馆资讯","site":"https://cms.example.org","route":"/news/new","heading":"新建图书馆资讯","page":"add","actions":["预览","保存草稿"],"fields":[{"label":"文章标题","type":"text","required":true,"maxLength":80},{"label":"来源网址","type":"url"},{"label":"发布栏目","type":"select","required":true,"options":["场馆公告","活动预告","志愿服务","好书推荐","办事指南"]},{"label":"文章内容","type":"richtext","required":true},{"label":"上传附件","type":"file","multiple":true,"accept":".csv,.pdf,.docx"},{"label":"审核状态","type":"text","readOnly":true}]},"events":{"format":"cms-form-3","module":"活动报名","site":"https://cms.example.org","route":"/events/add","page":"add","actions":["保存草稿"],"fields":[{"label":"项目名称","type":"text","required":true},{"label":"联系方式","type":"tel","required":true},{"label":"服务地址","type":"text"},{"label":"活动日期","type":"date"}]},"text":"古籍修复体验课报名通知\n各位读者：\n本期体验课将介绍古籍补纸与装订，欢迎到馆报名。\n相关阅读\n","attachment":"﻿报名编号,服务时段\nDEMO-01,周六上午\n"};
 // Original inline UI glyphs. No fonts or CDN requests.
 const glyphs = {
  grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
@@ -1622,7 +1821,7 @@ function detail(visible=filterJobs()) {
     if(j.count>1)content+=notice(`该来源被引用 ${j.count} 次，已保留每行用途。${cmd('same','查看关联行','','linkish small')}`);
     if(hints.length)content+=notice(hints.map(esc).join('<br>'));
     if(j.kind==='article'&&blocks.length){
-      content+=`<div class="flex blockhead"><b>原文分段</b><span class="muted">${blocks.length} 段</span>
+      content+=`<div class="flex blockhead"><b>原文分段</b><span class="muted">${blocks.length} 段${/^(离线网页|浏览器采集)/.test(j.review.method)?' · '+esc(j.review.method):''}</span>
         ${cmd('addstory','更换原文','pen','quiet small push')}</div>
        <div class="blocks">${blocks.map(p=>`<div class="para ${p.role}" id="p-${p.no}">
        <span class="pno">${String(p.no).padStart(2,'0')}</span>
@@ -1630,7 +1829,7 @@ function detail(visible=filterJobs()) {
        <select class="role" data-no="${p.no}" title="${esc(p.why)}" aria-label="第 ${p.no} 段分类">${Object.entries(roles).map(([v,n])=>opt(v,n,p.role)).join('')}</select></div>`).join('')}</div>
        ${j.review.warnings.length?'<details><summary>原文核对提示 · '+j.review.warnings.length+'</summary>'+j.review.warnings.map(w=>'<p>'+esc(w)+'</p>').join('')+'</details>':''}`;
     }else if(api.needsStory(j)) {
-      content+=`<div class="empty">${icon('doc',28)}<h3>待补充原文</h3><p>粘贴获准使用的文章，或导入本地采集文件。</p>${cmd('addstory','补充原文','plus','primary')}</div>`;
+      content+=`<div class="empty">${icon('doc',28)}<h3>待补充原文</h3><p>粘贴文字，或从 HTML 网页和采集文件中提取。</p>${cmd('addstory','补充原文','plus','primary')} ${demo&&j.id===7?cmd('sampleHtml','试读示例网页','eye'):''}</div>`;
     }else {
       if(typeOf(j)==='ref'||typeOf(j)==='image') content+=notice('保留该行的事项关系，需另行核对已有记录。此任务不会生成新增稿件。');
       content+=fieldList(fieldPairs);
@@ -1748,11 +1947,40 @@ function exportMenu(){
   show('导出结果',actions.map(([id,g,name,desc])=>cmd(id,`<div><b>${name}</b><span>${desc}</span></div>${icon('out',16)}`,g,'exportBtn',((id==='reviewed'&&!n)||(id==='csv'&&!filterJobs().length))?'disabled':'')).join('')+
    '<p class="muted">文件保存到浏览器的下载目录。实际附件不会嵌入，字段配置在映射页导出。</p>');
 }
+let storyPreview=null;
+function previewSource(job,source) {
+  const probe={...job};
+  api.setArticle(probe,source);
+  const {blocks,method}=probe.review;
+  const count=key=>blocks.filter(b=>b.role===key).length;
+  const caption=b=>'<li class="capture-'+b.role+'"><span>'+esc(roles[b.role])+'</span><div>'+esc(b.text)+'</div></li>';
+  const stats=['body','file','media','review','drop'].map(key=>'<b>'+count(key)+'</b> '+roles[key]).join('　');
+  storyPreview={job,source};
+  show('网页提取预览','<div class="capture-stats"><strong>'+esc(method)+'</strong><p>'+stats+'</p></div>'+
+    '<p class="muted">第 '+job.line+' 行 · '+esc(job.title)+'<br>'+esc(job.url)+'</p>'+
+    (blocks.some(b=>b.kind==='pagination')?notice('页面可能分页，需另行核对下页内容。','warn'):'')+
+    (blocks.some(b=>b.role==='title'&&Boundary.key(b.text)!==Boundary.key(job.title))?notice('标题和清单不一致，请先核对来源。','warn'):'')+
+    '<ol class="capture-list">'+blocks.map(caption).join('')+'</ol>'+
+    '<p class="muted">仅替换本行并清除原复核状态。待定段落须手动处理，附件仅保留名称。</p>',
+    cmd('addstory','返回')+cmd('useSource','采用提取结果','','primary'),true);
+}
+function previewHtml(job,raw) {
+  // The template never enters the active document. Render only escaped blocks.
+  if(!job?.url)throw Error('请先在表格中提供原文链接。');
+  if(raw.length>2000000)throw Error('HTML 请控制在 2 MB 以内。');
+  const template=document.createElement('template');
+  template.innerHTML=raw;
+  previewSource(job,api.extractArticle(template.content,job.url));
+}
 function editStory(j) {
+  storyPreview=null;
   show('补充原文',`<p class="muted">${esc(j.title)} · 仅更新本行，保留其他来源引用</p>
-    <label>文章标题和正文，每段一行<textarea id="fulltext" rows="9" maxlength="350000" placeholder="粘贴完整原文，包括标题、落款和附文"></textarea></label>
+    <div class="capture-drop">${cmd('articleFile','导入 HTML / 来源 JSON / TXT','up','small')}
+    ${demo&&j.id===7?cmd('sampleHtml','试读示例网页','eye','small'):''}
+    <p>自动提取已保存的网页。HTML 需包含与本行一致的 canonical 或 og:url 原文地址。</p></div>
+    <label>文章标题和正文，每段一行<textarea id="fulltext" rows="5" maxlength="350000" placeholder="粘贴完整原文，包括标题、落款和附文"></textarea></label>
     <p class="muted">粘贴文字会重新分段并清除本行的原有分类。导入来源 JSON 时，将比对原文链接。</p>
-    <div class="flex">${cmd('articleFile','导入 TXT / 来源 JSON','up','small')}${demo&&j.id===7?cmd('sampleArticle','使用示例原文','','linkish small'):''}</div>`,
+    <div class="flex">${demo&&j.id===7?cmd('sampleArticle','使用示例原文','','linkish small'):''}</div>`,
     dialogActions('applyStory','重新分段'));
 }
 function redrawJob(keepScroll=false) {
@@ -1805,7 +2033,7 @@ function click(button) {
   }
   if(act.startsWith('pane-')){pane=act.slice(5);detail();return;}
   switch(act){
-    case 'close':modal.close();break;
+    case 'close':storyPreview=null;modal.close();break;
     case 'guide':guide();break;
     case 'import':importDialog();break;
     case 'choose':choose('input');break;
@@ -1849,6 +2077,11 @@ function click(button) {
       show('复核备注',`<p>${esc(j.title)}</p><textarea aria-label="备注" id="comment" rows="5" maxlength="2000" placeholder="记录本次核对结果或需要交接的事项">${esc(j.remark)}</textarea>`,dialogActions('saveRemark','保存备注'));break;
     case 'saveRemark':j.remark=$('comment').value.trim();modal.close();redrawJob(true);break;
     case 'addstory':editStory(j);break;
+    case 'sampleHtml':previewHtml(j,fixtures.webpage);break;
+    case 'useSource':
+      if(!storyPreview||storyPreview.job!==j)throw Error('任务已变化，请重新提取。');
+      api.setArticle(j,storyPreview.source);storyPreview=null;modal.close();pane='review';redrawJob();
+      toast('已导入网页分段，请核对原文与附件');break;
     case 'sampleArticle':$('fulltext').value=fixtures.text;break;
     case 'articleFile':choose('article');break;
     case 'applyStory':api.setArticle(j,$('fulltext').value);modal.close();pane='review';redrawJob();break;
@@ -1926,11 +2159,13 @@ document.addEventListener('change',async e=>{
       else throw Error('请选择 cms-form-3 或 cms-map-3 格式的 JSON 文件');
       toast('已载入字段配置，仅供本地复核');
     }else if(el.id==='article' && el.files.length) {
-      const file=el.files[0];
-      if(file.size>2000000)throw Error('原文文件过大');
-      const raw=await file.text();
+      const file=el.files[0],job=currentJob(),editor=$('fulltext');
+      if(file.size>2000000)throw Error('原文文件过大，请控制在 2 MB 以内');
+      const raw=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+      if(!modal.open||!editor||editor!==$('fulltext')||job!==currentJob())return;
+      if(/\.html?$/i.test(file.name)){previewHtml(job,raw);return;}
       if(/\.txt$/i.test(file.name)){$('fulltext').value=raw;return;}
-      api.setArticle(currentJob(),JSON.parse(raw));modal.close();pane='review';redrawJob();
+      previewSource(job,JSON.parse(raw));
     }
   }catch(err){error(err);}
 });
