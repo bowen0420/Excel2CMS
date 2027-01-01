@@ -1,0 +1,4 @@
+{
+ "format":"cms-form-3","module":"活动报名","site":"https://cms.example.org","route":"/events/add","page":"add","actions":["保存草稿"],
+ "fields":[{"label":"项目名称","type":"text","required":true},{"label":"联系方式","type":"tel","required":true},{"label":"服务地址","type":"text"},{"label":"活动日期","type":"date"}]
+}

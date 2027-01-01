@@ -1,0 +1,10 @@
+{
+  "unit":"星屿图书馆",
+  "channel":"活动预告",
+  "title":"古籍修复体验课报名通知",
+  "serial":"",
+  "paragraphs":["各位读者：","请阅读课程安排并填写报名表。","星屿图书馆","2027年4月1日"],
+  "style":["normal","indent","right","right"],
+  "images":[], "tables":[], "links":[],
+  "files":[{"name":"报名表.csv","url":"https://library.example.org/files/registration.csv","position":"end","opened":true}]
+}

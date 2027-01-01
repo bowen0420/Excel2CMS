@@ -1,0 +1,10 @@
+{
+  "format": "excel2cms-source-1",
+  "url": "https://library.example.org/workshop",
+  "blocks": [
+    {"kind":"h1","text":"古籍修复体验课报名通知"},
+    {"kind":"text","text":"各位读者："},
+    {"kind":"text","text":"本期体验课将介绍古籍补纸与装订，欢迎到馆报名。"},
+    {"kind":"text","text":"相关阅读","zone":"chrome"}
+  ]
+}

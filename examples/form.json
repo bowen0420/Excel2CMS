@@ -1,0 +1,11 @@
+{
+ "format":"cms-form-3","module":"图书馆资讯","site":"https://cms.example.org","route":"/news/new","heading":"新建图书馆资讯","page":"add","actions":["预览","保存草稿"],
+ "fields":[
+  {"label":"文章标题","type":"text","required":true,"maxLength":80},
+  {"label":"来源网址","type":"url"},
+  {"label":"发布栏目","type":"select","required":true,"options":["场馆公告","活动预告","志愿服务","好书推荐","办事指南"]},
+  {"label":"文章内容","type":"richtext","required":true},
+  {"label":"上传附件","type":"file","multiple":true,"accept":".csv,.pdf,.docx"},
+  {"label":"审核状态","type":"text","readOnly":true}
+ ]
+}
