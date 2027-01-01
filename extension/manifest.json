@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "Excel2CMS · 只读采集",
+  "version": "1.0.0",
+  "description": "按需预览公开文章或空白新增表单结构，导出 JSON 供 Excel2CMS 本地复核。",
+  "permissions": ["activeTab", "scripting"],
+  "action": {"default_popup": "popup.html", "default_title": "只读采集"}
+}

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>Excel2CMS · 只读采集</title>
+<style>
+body{width:356px;margin:20px;background:#f7fafa;color:#203c36;font:14px/1.6 system-ui}
+h1{font-size:17px;margin-bottom:8px}button{font:inherit;background:#06785c;color:white;font-weight:bold;border:0;border-radius:8px;padding:9px 15px;cursor:pointer}button:disabled{opacity:.42}
+p{overflow-wrap:anywhere}pre{border-radius:8px;padding:12px;white-space:pre-wrap;max-height:165px;overflow:auto;background:#fff;overflow-wrap:anywhere}#status{font-size:12px}
+input{font:inherit;width:160px;padding:8px;border:1px solid #bfd5cd;border-radius:7px}details{margin-top:15px}summary{cursor:pointer}#save{float:right}
+</style>
+<h1>Excel2CMS · 只读采集</h1>
+<p>在获准使用的公开文章页操作。请检查地址和全文，链接和媒体仅保留提示。</p>
+<button id="read">读取当前文章</button>
+<button id="save" disabled>导出 JSON</button>
+<details>
+<summary>提取表单结构</summary>
+<p>仅在有权限的空白新增页使用。导出站点、路径、字段标签和类型等结构信息。请勿公开后台配置。</p>
+<input id="module" maxlength="64" aria-label="目标模块" placeholder="填写目标模块名">
+<button id="describe">读取空白新增页</button>
+</details>
+<p id="status" role="status">不会写入当前网站或提交后台。</p>
+<pre id="preview" hidden></pre>
+<script src="inspect.js"></script>
+<script src="form.js"></script>
+<script src="popup.js"></script>
+</html>
