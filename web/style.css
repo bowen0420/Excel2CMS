@@ -202,3 +202,13 @@ dialog>footer{border:0;border-top:1px solid var(--line);justify-content:flex-end
 .tags{flex-wrap:wrap;overflow-wrap:anywhere;max-height:4.8em;overflow:auto}
 .detailFooter .flex{flex-wrap:wrap;gap:6px}
 @media(max-width:420px){.detailFooter .primary{min-width:94px;padding-inline:9px}.detailFooter button{font-size:12px}.detailFooter{padding-inline:12px}.detailFooter svg{width:14px}.rightnav button span{font-size:12px}.mapFoot .linkish{font-size:12px}}
+.capture-drop,.capture-stats{border:1px solid #bde1d6;border-radius:12px;background:#f0faf6;padding:14px;margin-bottom:16px;color:#106650}
+.capture-drop button{margin:2px}
+.capture-drop p,.capture-stats p{font-size:13px;margin:8px 0 0}
+.capture-list{margin:12px 0;padding:0;max-height:42vh;overflow:auto;border-block:1px solid var(--line)}
+.capture-list li{display:grid;grid-template-columns:60px 1fr;gap:8px;align-items:start;padding:9px 2px}
+.capture-list li+li{border-top:1px solid var(--line)}
+.capture-list span{color:#08664e;background:#edf8f5;font-size:12px;text-align:center;padding:3px;border-radius:5px}
+.capture-list .capture-review span{color:#92530e;background:#fff2d9}
+.capture-list .capture-drop{margin:0;background:transparent;border:0}
+.capture-list .capture-drop,.capture-list .capture-drop span{color:#64737b}

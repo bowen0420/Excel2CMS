@@ -157,7 +157,7 @@ function detail(visible=filterJobs()) {
     if(j.count>1)content+=notice(`该来源被引用 ${j.count} 次，已保留每行用途。${cmd('same','查看关联行','','linkish small')}`);
     if(hints.length)content+=notice(hints.map(esc).join('<br>'));
     if(j.kind==='article'&&blocks.length){
-      content+=`<div class="flex blockhead"><b>原文分段</b><span class="muted">${blocks.length} 段</span>
+      content+=`<div class="flex blockhead"><b>原文分段</b><span class="muted">${blocks.length} 段${/^(离线网页|浏览器采集)/.test(j.review.method)?' · '+esc(j.review.method):''}</span>
         ${cmd('addstory','更换原文','pen','quiet small push')}</div>
        <div class="blocks">${blocks.map(p=>`<div class="para ${p.role}" id="p-${p.no}">
        <span class="pno">${String(p.no).padStart(2,'0')}</span>
@@ -165,7 +165,7 @@ function detail(visible=filterJobs()) {
        <select class="role" data-no="${p.no}" title="${esc(p.why)}" aria-label="第 ${p.no} 段分类">${Object.entries(roles).map(([v,n])=>opt(v,n,p.role)).join('')}</select></div>`).join('')}</div>
        ${j.review.warnings.length?'<details><summary>原文核对提示 · '+j.review.warnings.length+'</summary>'+j.review.warnings.map(w=>'<p>'+esc(w)+'</p>').join('')+'</details>':''}`;
     }else if(api.needsStory(j)) {
-      content+=`<div class="empty">${icon('doc',28)}<h3>待补充原文</h3><p>粘贴获准使用的文章，或导入本地采集文件。</p>${cmd('addstory','补充原文','plus','primary')}</div>`;
+      content+=`<div class="empty">${icon('doc',28)}<h3>待补充原文</h3><p>粘贴文字，或从 HTML 网页和采集文件中提取。</p>${cmd('addstory','补充原文','plus','primary')} ${demo&&j.id===7?cmd('sampleHtml','试读示例网页','eye'):''}</div>`;
     }else {
       if(typeOf(j)==='ref'||typeOf(j)==='image') content+=notice('保留该行的事项关系，需另行核对已有记录。此任务不会生成新增稿件。');
       content+=fieldList(fieldPairs);
@@ -283,11 +283,40 @@ function exportMenu(){
   show('导出结果',actions.map(([id,g,name,desc])=>cmd(id,`<div><b>${name}</b><span>${desc}</span></div>${icon('out',16)}`,g,'exportBtn',((id==='reviewed'&&!n)||(id==='csv'&&!filterJobs().length))?'disabled':'')).join('')+
    '<p class="muted">文件保存到浏览器的下载目录。实际附件不会嵌入，字段配置在映射页导出。</p>');
 }
+let storyPreview=null;
+function previewSource(job,source) {
+  const probe={...job};
+  api.setArticle(probe,source);
+  const {blocks,method}=probe.review;
+  const count=key=>blocks.filter(b=>b.role===key).length;
+  const caption=b=>'<li class="capture-'+b.role+'"><span>'+esc(roles[b.role])+'</span><div>'+esc(b.text)+'</div></li>';
+  const stats=['body','file','media','review','drop'].map(key=>'<b>'+count(key)+'</b> '+roles[key]).join('　');
+  storyPreview={job,source};
+  show('网页提取预览','<div class="capture-stats"><strong>'+esc(method)+'</strong><p>'+stats+'</p></div>'+
+    '<p class="muted">第 '+job.line+' 行 · '+esc(job.title)+'<br>'+esc(job.url)+'</p>'+
+    (blocks.some(b=>b.kind==='pagination')?notice('页面可能分页，需另行核对下页内容。','warn'):'')+
+    (blocks.some(b=>b.role==='title'&&Boundary.key(b.text)!==Boundary.key(job.title))?notice('标题和清单不一致，请先核对来源。','warn'):'')+
+    '<ol class="capture-list">'+blocks.map(caption).join('')+'</ol>'+
+    '<p class="muted">仅替换本行并清除原复核状态。待定段落须手动处理，附件仅保留名称。</p>',
+    cmd('addstory','返回')+cmd('useSource','采用提取结果','','primary'),true);
+}
+function previewHtml(job,raw) {
+  // The template never enters the active document. Render only escaped blocks.
+  if(!job?.url)throw Error('请先在表格中提供原文链接。');
+  if(raw.length>2000000)throw Error('HTML 请控制在 2 MB 以内。');
+  const template=document.createElement('template');
+  template.innerHTML=raw;
+  previewSource(job,api.extractArticle(template.content,job.url));
+}
 function editStory(j) {
+  storyPreview=null;
   show('补充原文',`<p class="muted">${esc(j.title)} · 仅更新本行，保留其他来源引用</p>
-    <label>文章标题和正文，每段一行<textarea id="fulltext" rows="9" maxlength="350000" placeholder="粘贴完整原文，包括标题、落款和附文"></textarea></label>
+    <div class="capture-drop">${cmd('articleFile','导入 HTML / 来源 JSON / TXT','up','small')}
+    ${demo&&j.id===7?cmd('sampleHtml','试读示例网页','eye','small'):''}
+    <p>自动提取已保存的网页。HTML 需包含与本行一致的 canonical 或 og:url 原文地址。</p></div>
+    <label>文章标题和正文，每段一行<textarea id="fulltext" rows="5" maxlength="350000" placeholder="粘贴完整原文，包括标题、落款和附文"></textarea></label>
     <p class="muted">粘贴文字会重新分段并清除本行的原有分类。导入来源 JSON 时，将比对原文链接。</p>
-    <div class="flex">${cmd('articleFile','导入 TXT / 来源 JSON','up','small')}${demo&&j.id===7?cmd('sampleArticle','使用示例原文','','linkish small'):''}</div>`,
+    <div class="flex">${demo&&j.id===7?cmd('sampleArticle','使用示例原文','','linkish small'):''}</div>`,
     dialogActions('applyStory','重新分段'));
 }
 function redrawJob(keepScroll=false) {
@@ -340,7 +369,7 @@ function click(button) {
   }
   if(act.startsWith('pane-')){pane=act.slice(5);detail();return;}
   switch(act){
-    case 'close':modal.close();break;
+    case 'close':storyPreview=null;modal.close();break;
     case 'guide':guide();break;
     case 'import':importDialog();break;
     case 'choose':choose('input');break;
@@ -384,6 +413,11 @@ function click(button) {
       show('复核备注',`<p>${esc(j.title)}</p><textarea aria-label="备注" id="comment" rows="5" maxlength="2000" placeholder="记录本次核对结果或需要交接的事项">${esc(j.remark)}</textarea>`,dialogActions('saveRemark','保存备注'));break;
     case 'saveRemark':j.remark=$('comment').value.trim();modal.close();redrawJob(true);break;
     case 'addstory':editStory(j);break;
+    case 'sampleHtml':previewHtml(j,fixtures.webpage);break;
+    case 'useSource':
+      if(!storyPreview||storyPreview.job!==j)throw Error('任务已变化，请重新提取。');
+      api.setArticle(j,storyPreview.source);storyPreview=null;modal.close();pane='review';redrawJob();
+      toast('已导入网页分段，请核对原文与附件');break;
     case 'sampleArticle':$('fulltext').value=fixtures.text;break;
     case 'articleFile':choose('article');break;
     case 'applyStory':api.setArticle(j,$('fulltext').value);modal.close();pane='review';redrawJob();break;
@@ -461,11 +495,13 @@ document.addEventListener('change',async e=>{
       else throw Error('请选择 cms-form-3 或 cms-map-3 格式的 JSON 文件');
       toast('已载入字段配置，仅供本地复核');
     }else if(el.id==='article' && el.files.length) {
-      const file=el.files[0];
-      if(file.size>2000000)throw Error('原文文件过大');
-      const raw=await file.text();
+      const file=el.files[0],job=currentJob(),editor=$('fulltext');
+      if(file.size>2000000)throw Error('原文文件过大，请控制在 2 MB 以内');
+      const raw=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+      if(!modal.open||!editor||editor!==$('fulltext')||job!==currentJob())return;
+      if(/\.html?$/i.test(file.name)){previewHtml(job,raw);return;}
       if(/\.txt$/i.test(file.name)){$('fulltext').value=raw;return;}
-      api.setArticle(currentJob(),JSON.parse(raw));modal.close();pane='review';redrawJob();
+      previewSource(job,JSON.parse(raw));
     }
   }catch(err){error(err);}
 });
