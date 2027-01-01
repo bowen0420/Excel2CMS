@@ -1,7 +1,16 @@
 name: Verify
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish_demo:
+        description: Publish the verified offline demo to GitHub Pages
+        type: boolean
+        default: false
 permissions:
   contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -9,15 +18,42 @@ jobs:
       matrix:
         node: [22, 24]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: ${{ matrix.node }}
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - run: npm test
       - run: git diff --exit-code -- dist/index.html
       - run: python3 tools/release.py releases
+      - name: Stage only the demo page
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_demo && github.ref == 'refs/heads/main' && matrix.node == 24
+        run: |
+          mkdir -p "$RUNNER_TEMP/excel2cms-site"
+          cp releases/Excel2CMS.html "$RUNNER_TEMP/excel2cms-site/index.html"
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_demo && github.ref == 'refs/heads/main' && matrix.node == 24
+        with:
+          path: ${{ runner.temp }}/excel2cms-site
+
+  publish:
+    name: Publish demo
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_demo && github.ref == 'refs/heads/main'
+    needs: test
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: excel2cms-pages
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
