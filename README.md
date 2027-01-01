@@ -1,10 +1,18 @@
 # Excel2CMS
 
-**[打开在线演示](https://bowen0420.github.io/Excel2CMS/) · [下载离线应用](https://github.com/bowen0420/Excel2CMS/releases/download/v1.1.0/Excel2CMS.html) · [获取完整源码](https://github.com/bowen0420/Excel2CMS/releases/download/v1.1.0/Excel2CMS-1.1.0.zip) · [版本说明](https://github.com/bowen0420/Excel2CMS/releases/tag/v1.1.0)**
+**[打开在线演示](https://bowen0420.github.io/Excel2CMS/) · [下载离线应用](https://github.com/bowen0420/Excel2CMS/releases/download/v1.2.0/Excel2CMS.html) · [下载 Chrome 扩展](https://github.com/bowen0420/Excel2CMS/releases/download/v1.2.0/Excel2CMS-Chrome-1.2.0.zip) · [获取完整源码](https://github.com/bowen0420/Excel2CMS/releases/download/v1.2.0/Excel2CMS-1.2.0.zip) · [版本说明](https://github.com/bowen0420/Excel2CMS/releases/tag/v1.2.0)**
 
 [English](README.en.md) · [演示与迁移](docs/demo.md) · [开发者指南](docs/developers.md) · [贡献](CONTRIBUTING.md) · [发行指南](docs/release.md) · [安全与隐私](SECURITY.md)
 
 **把 Excel 里的文章、链接和附件整理成可逐条复核的 CMS 稿件。** 编辑能看见每行使用哪个来源、哪些段落还需要判断、附件最终落在哪里。开发者可以复用同一套解析、映射和草稿回执检查。
+
+## 从表格核对到 CMS 草稿
+
+1. 在演示清单第 2 行把附录计入正文，确认复核后点 **草稿核对单**。检查字段、分区及文末附件，再下载单条 JSON。
+2. 解压 Chrome 扩展压缩包，在扩展管理页选择“加载已解压的扩展程序”。打开经授权的空白新增页，进入 **CMS 表单**，填写模块名后读取结构。核对单只在弹窗中比对，不会发送给页面。
+3. 把扩展导出的表单 JSON 载入工作台。以后可点 **字段映射 → 比对新表单**，查看路径、字段、选项和按钮变化，保留原映射。
+
+示例配置使用虚构站点，无法直接匹配真实页面。先用自己的配置做好映射，再生成对应核对单。开发者可用 `npm run adapter` 体验单条草稿的预填、回读和重复拦截。详见 [Chrome 与通用 CMS 适配指南](docs/adapter.md)。
 
 ## 从网页提取正文
 
@@ -101,6 +109,6 @@ npm start
 
 ## 从 Excel 采编助手 V3.1.3 迁移
 
-Excel2CMS 1.1.0 是独立发行的开源分支，沿用了表格解析、文章边界、任务、字段映射和草稿检查逻辑。已移除客户站点配置与生产写入流程。原有私有部署可继续保留。旧进度和映射的兼容范围见 [迁移说明](docs/demo.md)。
+Excel2CMS 1.2.0 是独立发行的开源分支，沿用了表格解析、文章边界、任务、字段映射和草稿检查逻辑。已移除客户站点配置与生产写入流程。原有私有部署可继续保留。旧进度和映射的兼容范围见 [迁移说明](docs/demo.md)。
 
 按 [MIT 许可](LICENSE) 分发。演示数据均为虚构。使用者需自行确认所处理文章、图片和附件的使用权限。

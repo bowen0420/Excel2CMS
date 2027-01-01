@@ -16,6 +16,9 @@
 | `test/workbook.cjs` | 用 XML 接口替身比对工作簿两条解析路径，并验证损坏数据会被拒绝 |
 | `test/integration.cjs` | 真实文件的命令行读写、工作簿、快照比对和示例 |
 | `test/extension.cjs` | 合成文章与表单节点上的只读提取 |
+| `test/extract.cjs` | 离线网页、多候选冲突、分页、来源匹配与 CLI 补文 |
+| `test/popup.cjs` | 模拟 Chrome API 核对弹窗、比对范围和切换页面保护 |
+| `test/adapter.cjs` | 驱动回读、结构漂移、异常回执和重复拦截 |
 | `test/ui.cjs` | 单文件内的脚本及 DOM 替身测试，不覆盖浏览器渲染或真实扩展权限 |
 
 重新生成样例时执行 `python3 tools/examples.py`，该命令重写仓库内指定的虚构样例文件。请保持测试确定性和离线可运行性。不要让应用自动加载用户提供的代码、访问来源链接或提交真实表单。
