@@ -1,6 +1,6 @@
 {
   "name": "excel2cms-workbench",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Offline-first spreadsheet intake, source reconciliation and article review for CMS editors.",
   "license": "MIT",
   "main": "src/index.cjs",
@@ -14,9 +14,10 @@
   "scripts": {
     "build": "node tools/build.cjs",
     "start": "node tools/serve.cjs",
-    "test": "node tools/build.cjs && node test/legacy.cjs && node test/core.cjs && node test/workbook.cjs && node test/integration.cjs && node test/extension.cjs && node test/extract.cjs && node test/ui.cjs",
+    "test": "node tools/build.cjs && node test/legacy.cjs && node test/core.cjs && node test/adapter.cjs && node test/workbook.cjs && node test/integration.cjs && node test/extension.cjs && node test/popup.cjs && node examples/adapter.cjs && node test/extract.cjs && node test/ui.cjs",
     "example": "node examples/extend.cjs",
-    "draft": "node examples/draft.cjs"
+    "draft": "node examples/draft.cjs",
+    "adapter": "node examples/adapter.cjs"
   },
   "files": [
     "src",

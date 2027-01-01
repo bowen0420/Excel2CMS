@@ -52,6 +52,16 @@ async function demo(){
   fire('approve');
   if(id('modal').open)fire('forceReview');
   assert.match(id('detail').innerHTML,/撤销复核/);
+  fire('packet');
+  assert.match(id('modal').innerHTML,/单条草稿核对单/);
+  assert.match(id('modal').innerHTML,/F001/);
+  fire('packet-out');
+  const packet=JSON.parse(await downloads.pop().text());
+  assert.equal(packet.format,'excel2cms-draft-1');
+  assert.equal(packet.line,2);
+  assert.equal(packet.title,'春日阅读节活动安排');
+  assert.ok(packet.fields.every(f=>!f.label.includes('审核')));
+  fire('close');
   for(const expected of ['模拟填表和回读通过','已跳过重复保存']){
     fire('simulate');
     for(let i=0;i<100&&!id('modal').open;i++)await new Promise(resolve=>setTimeout(resolve,3));
@@ -86,6 +96,12 @@ async function demo(){
   assert.match(id('detail').innerHTML,/古籍补纸/);
   fire('nav-mapping');
   assert.match(id('workspace').innerHTML,/已匹配 5 \/ 6/);
+  const prior=id('workspace').innerHTML;
+  const otherForm={...require('../examples/form.json'),route:'/articles/add'};
+  await handlers.change({target:{id:'compareSchema',dataset:{},files:[{size:600,async text(){return JSON.stringify(otherForm);}}]}});
+  assert.match(id('modal').innerHTML,/页面路径变化/);
+  assert.equal(id('workspace').innerHTML,prior);
+  fire('close');
   fire('nav-tasks');fire('filter-hold');
   assert.match(id('rows').innerHTML,/共 2 条/);
   fire('clear');fire('pgNext');assert.match(id('rows').innerHTML,/9–12/);

@@ -232,12 +232,13 @@ dialog>footer{border:0;border-top:1px solid var(--line);justify-content:flex-end
 </div></header>
 <main class="frame">
 <div id="heading"></div><div id="summary"></div><div id="workspace"></div>
-<footer class="end"><span>Excel2CMS <b>v1.1.0</b></span><span>数据仅保留在当前页面，离开前请导出进度。</span></footer>
+<footer class="end"><span>Excel2CMS <b>v1.2.0</b></span><span>数据仅保留在当前页面，离开前请导出进度。</span></footer>
 </main>
 <dialog id="modal" aria-labelledby="modal-title"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <input hidden type="file" id="input" accept=".xlsx,.csv,.tsv,.json,.txt">
 <input hidden type="file" id="folder" webkitdirectory multiple>
+<input hidden type="file" id="compareSchema" accept=".json">
 <input hidden type="file" id="schema" accept=".json">
 <input hidden type="file" id="article" accept=".json,.txt,.html,.htm">
 <div id="drag" hidden>松开以导入清单</div>
@@ -1385,6 +1386,98 @@ module.exports = Flow;
 
 return module.exports;
 })({},load);
+modules["./Adapter.cjs"]=(function(module,require){
+'use strict';
+// Driver code comes from the host application, never from imported JSON.
+const Mapping = require('./Mapping.cjs');
+const Flow = require('./Flow.cjs');
+const clone = value => JSON.parse(JSON.stringify(value));
+
+function target(raw) {
+  const s = Mapping.snapshot(raw);
+  if (raw.format!=='cms-form-3' || Mapping.invalidSite(s) || s.fields.length!==raw.fields.length)
+    throw Error('请核实完整的新增表单配置');
+  if (!s.route || s.site!==raw.site || !/^\/(?!\/)[a-z0-9._/-]*$/i.test(s.route) ||
+      new URL(s.route,s.site).pathname!==s.route || /\/(?:delete|edit|update|login|account|password|pay|checkout)(?:[./]|$)/i.test(s.route))
+    throw Error('配置需要明确的站点和新增页路径');
+  return s;
+}
+function buildPacket(plan,s) {
+  if (plan.images.length) throw Error('正文图片需在专用适配器中验证和转存。');
+  const fields=plan.values.map(v=>{
+    const field=s.fields.find(f=>f.id===v.id);
+    if (!field || field.readOnly || field.type!==v.type || Mapping.blocked.test(field.label))
+      throw Error('存在受保护或未知的目标字段。');
+    return {...clone(v),label:field.label,section:field.section||''};
+  });
+  return {format:'excel2cms-draft-1',site:s.site,route:s.route,module:s.module,
+    line:plan.line,title:plan.title,fields,files:[...plan.files]};
+}
+
+module.exports = function adapterAPI(prepareDraft) {
+  function draftPacket(job,binding) {
+    const s=target(binding.config.schema);
+    return buildPacket(prepareDraft(job,binding),s);
+  }
+  function createCMSAdapter({schema,driver,ledger}={}) {
+    const pinned=target(schema);
+    if (!['snapshot','fill','readBack'].every(name=>typeof driver?.[name]==='function'))
+      throw Error('适配器需提供 snapshot、fill 和 readBack');
+    if (ledger && (!['read','write'].every(name=>typeof ledger[name]==='function')))
+      throw Error('操作日志须支持 read 和 write');
+    let busy=false;
+    async function checkPage(needBlank) {
+      const live=await driver.snapshot();
+      const changed=Mapping.difference(pinned,target(live?.schema));
+      if (changed.length) throw Error('页面结构已变化，请重新映射。'+changed.slice(0,3).join('。'));
+      if (needBlank && live.blank!==true) throw Error('请先确认是空白新增页。');
+    }
+    async function run(job,binding,mode='prefill') {
+      if (busy) throw Error('上一条任务执行中');
+      if (mode!=='prefill' && mode!=='draft') throw Error('仅支持单条预填或存草稿');
+      if (mode==='draft' && (!ledger || typeof driver.saveDraft!=='function'))
+        throw Error('存草稿需提供操作日志和 saveDraft');
+      if (Mapping.difference(pinned,target(binding.config.schema)).length)
+        throw Error('绑定的配置与目标不一致');
+      const plan=clone(prepareDraft(job,binding));
+      if (plan.files.length || plan.images.length)
+        throw Error('通用适配器只写入字段，附件或配图请使用经过核验的素材适配器。');
+      const packet=buildPacket(plan,pinned);
+      plan.material=[pinned]; // Include schema and field identities in retry checks.
+      let key;
+      function checkStillReviewed(){
+        if (!Flow.same(packet,draftPacket(job,binding))) throw Error('复核数据已变化，请重新检查。');
+      }
+      const io={
+        async read(id){key=id;return ledger?.read(id);},
+        async write(id,entry){return ledger.write(id,clone(entry));},
+        async before(){await checkPage(true);checkStillReviewed();},
+        async fill(){checkStillReviewed();await driver.fill(clone(packet));},
+        async verify(){
+          await checkPage(false);
+          const fields=await driver.readBack();
+          if (!Flow.same(fields,packet.fields)) throw Error('字段回读不一致，未请求保存。');
+          checkStillReviewed();
+        },
+        async save(){
+          await checkPage(false);
+          checkStillReviewed();
+          return driver.saveDraft(clone(packet),key);
+        }
+      };
+      busy=true;
+      try {
+        const [outcome]=await Flow.run([plan],io,mode);
+        return outcome;
+      } finally {busy=false;}
+    }
+    return {run};
+  }
+  return {draftPacket,createCMSAdapter};
+};
+
+return module.exports;
+})({},load);
 modules["./index.cjs"]=(function(module,require){
 'use strict';
 /** Public API. All operations are offline. Flow.run requires an explicit I/O adapter. */
@@ -1567,7 +1660,8 @@ function createPipeline({rules=[], exporters={}}={}) {
     }
   };
 }
-module.exports={extractArticle,SheetReader,Boundary,Batch,Mapping,Flow,fromText,fromSheet,restore,roles,labels,
+const {draftPacket,createCMSAdapter}=require('./Adapter.cjs')(prepareDraft);
+module.exports={draftPacket,createCMSAdapter,extractArticle,SheetReader,Boundary,Batch,Mapping,Flow,fromText,fromSheet,restore,roles,labels,
   references,needsStory,blockers,status,stats,check,setRole,setArticle,matchFiles,manuscript,reviewed,statusCSV,createPipeline,prepareDraft};
 
 return module.exports;
@@ -1845,7 +1939,7 @@ function detail(visible=filterJobs()) {
     <div class="tabs">${tabs.map(([key,v])=>cmd('pane-'+key,v,'',pane===key?'active':'')).join('')}</div></div>
     <div class="detailBody" id="scrollbox">${content}</div>
     <div class="detailFooter"><div class="flex">${cmd('remark',j.remark?'查看备注':'添加备注','note','quiet')}
-    ${j.checked?cmd('undo','撤销复核','','quiet push')+cmd('simulate','模拟存草稿','','primary'):cmd('approve',notes.length?'处理待核项':'确认复核',notes.length?'pen':'check','primary push')}</div></div>`;
+    ${j.checked?cmd('undo','撤销复核','','quiet push')+cmd('packet','草稿核对单','','small')+cmd('simulate','模拟存草稿','','primary'):cmd('approve',notes.length?'处理待核项':'确认复核',notes.length?'pen':'check','primary push')}</div></div>`;
 }
 
 
@@ -1884,7 +1978,7 @@ function mapping(){
         <span class="${r.source?'green':r.required?'orange':''}">${esc(r.state)}</span>
         <div class="muted"><div class="clamp">${esc(v)}</div>${esc(r.why)}</div></div>`;
     }).join('')}
-    <div class="flex mapFoot">${cmd('reset-map','重置为自动匹配','back')}${cmd('coverage','下载逐行检查 CSV','out','push')}</div>
+    <div class="flex mapFoot">${cmd('reset-map','重置为自动匹配','back')}${cmd('compare-schema','比对新表单','map')}${cmd('coverage','下载逐行检查 CSV','out','push')}</div>
     ${model.warnings.length?notice(model.warnings.map(esc).join('<br>')):''}
     <p class="muted">字段配置与复核进度分别导出。映射不会写入后台，也不会改变原始列或段落选择。</p></div></section>`;
 }
@@ -2022,6 +2116,33 @@ function setMapping(schema,prev=null,edits) {
 }
 
 
+function packetPreview(job) {
+  const packet=api.draftPacket(job,model);
+  const fields=packet.fields.map(f=>{
+    const value=f.parts?f.parts.map(p=>p.runs?.map(r=>r.text).join('')||
+      p.rows?.map(row=>row.map(c=>c.text).join(' | ')).join('\n')||'').join('\n'):
+      Array.isArray(f.value)?f.value.join('、'):String(f.value);
+    return [f.id+' · '+[f.section,f.label].filter(Boolean).join(' / '),value];
+  });
+  if(packet.files.length)fields.push(['文末附件 · 仅名称',packet.files.join('、')]);
+  show('单条草稿核对单',
+    '<div class="capture-stats"><strong>'+esc(packet.module)+' · 第 '+packet.line+' 行</strong><p>'+
+    esc(packet.site+packet.route)+'<br>'+packet.fields.length+' 个字段 · '+packet.files.length+' 个附件</p></div>'+
+    fieldList(fields)+notice('包含本行实际内容。请在获准的新增页用 Chrome 扩展比对字段，核对单不会自动填表或提交。'),
+    cmd('close','关闭')+cmd('packet-out','下载核对单 JSON','out','primary'),true);
+}
+function compareForm(raw) {
+  if(raw?.format!=='cms-form-3')throw Error('请选择新采集的表单结构 form.json。');
+  const now=Mapping.snapshot(raw),before=model.config.schema;
+  const diffs=Mapping.difference(before,now);
+  const info=diffs.length?notice('发现 '+diffs.length+' 处变化，旧映射保持不变。','warn'):
+    notice('已核对的结构一致。实际选项、权限与页面内容仍需检查。');
+  show('表单结构比对',info+fieldList([['当前配置',before.module+' · '+before.site+before.route],
+    ['对比文件',now.module+' · '+now.site+now.route]])+
+    (diffs.length?'<ul>'+diffs.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>':'')+
+    (now.partial?notice('新结构存在未识别的控件或未采集的选项，请人工补齐。','warn'):'')+
+    '<p class="muted">本次只比对。要替换当前表单，可在字段映射中选择“载入配置”。</p>',cmd('close','返回映射','','primary'),true);
+}
 function choose(el){$(el).value='';$(el).click();}
 function click(button) {
   const act=button.dataset.act,j=currentJob(),id=Number(button.dataset.id);
@@ -2092,6 +2213,9 @@ function click(button) {
     }
     case 'approve':confirmReview(j);break;
     case 'forceReview':complete(j);break;
+    case 'packet':packetPreview(j);break;
+    case 'packet-out':saveJSON('draft-'+j.id+'.json',api.draftPacket(j,model));break;
+    case 'compare-schema':choose('compareSchema');break;
     case 'simulate':simulate(j).catch(error);break;
     case 'undo':api.check(j,false);redrawJob();toast('已撤销复核');break;
     case 'save':saveJSON('batch.json',batch);dirty=false;header();toast('已请求下载复核进度');break;
@@ -2151,6 +2275,10 @@ document.addEventListener('change',async e=>{
       api.matchFiles(batch,list);modal.close();dirty=true;render();
       const all=batch.jobs.flatMap(j=>j.attachments);
       toast('已匹配 '+all.filter(a=>a.state==='名称匹配').length+' / '+all.length+' 个附件引用');
+    }else if(el.id==='compareSchema' && el.files.length) {
+      const file=el.files[0];
+      if(file.size>2000000)throw Error('字段配置过大');
+      compareForm(JSON.parse(await file.text()));
     }else if(el.id==='schema' && el.files.length) {
       if(el.files[0].size>2000000)throw Error('字段配置过大');
       const obj=JSON.parse(await el.files[0].text());

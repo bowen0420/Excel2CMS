@@ -181,7 +181,7 @@ function detail(visible=filterJobs()) {
     <div class="tabs">${tabs.map(([key,v])=>cmd('pane-'+key,v,'',pane===key?'active':'')).join('')}</div></div>
     <div class="detailBody" id="scrollbox">${content}</div>
     <div class="detailFooter"><div class="flex">${cmd('remark',j.remark?'查看备注':'添加备注','note','quiet')}
-    ${j.checked?cmd('undo','撤销复核','','quiet push')+cmd('simulate','模拟存草稿','','primary'):cmd('approve',notes.length?'处理待核项':'确认复核',notes.length?'pen':'check','primary push')}</div></div>`;
+    ${j.checked?cmd('undo','撤销复核','','quiet push')+cmd('packet','草稿核对单','','small')+cmd('simulate','模拟存草稿','','primary'):cmd('approve',notes.length?'处理待核项':'确认复核',notes.length?'pen':'check','primary push')}</div></div>`;
 }
 
 
@@ -220,7 +220,7 @@ function mapping(){
         <span class="${r.source?'green':r.required?'orange':''}">${esc(r.state)}</span>
         <div class="muted"><div class="clamp">${esc(v)}</div>${esc(r.why)}</div></div>`;
     }).join('')}
-    <div class="flex mapFoot">${cmd('reset-map','重置为自动匹配','back')}${cmd('coverage','下载逐行检查 CSV','out','push')}</div>
+    <div class="flex mapFoot">${cmd('reset-map','重置为自动匹配','back')}${cmd('compare-schema','比对新表单','map')}${cmd('coverage','下载逐行检查 CSV','out','push')}</div>
     ${model.warnings.length?notice(model.warnings.map(esc).join('<br>')):''}
     <p class="muted">字段配置与复核进度分别导出。映射不会写入后台，也不会改变原始列或段落选择。</p></div></section>`;
 }
@@ -358,6 +358,33 @@ function setMapping(schema,prev=null,edits) {
 }
 
 
+function packetPreview(job) {
+  const packet=api.draftPacket(job,model);
+  const fields=packet.fields.map(f=>{
+    const value=f.parts?f.parts.map(p=>p.runs?.map(r=>r.text).join('')||
+      p.rows?.map(row=>row.map(c=>c.text).join(' | ')).join('\n')||'').join('\n'):
+      Array.isArray(f.value)?f.value.join('、'):String(f.value);
+    return [f.id+' · '+[f.section,f.label].filter(Boolean).join(' / '),value];
+  });
+  if(packet.files.length)fields.push(['文末附件 · 仅名称',packet.files.join('、')]);
+  show('单条草稿核对单',
+    '<div class="capture-stats"><strong>'+esc(packet.module)+' · 第 '+packet.line+' 行</strong><p>'+
+    esc(packet.site+packet.route)+'<br>'+packet.fields.length+' 个字段 · '+packet.files.length+' 个附件</p></div>'+
+    fieldList(fields)+notice('包含本行实际内容。请在获准的新增页用 Chrome 扩展比对字段，核对单不会自动填表或提交。'),
+    cmd('close','关闭')+cmd('packet-out','下载核对单 JSON','out','primary'),true);
+}
+function compareForm(raw) {
+  if(raw?.format!=='cms-form-3')throw Error('请选择新采集的表单结构 form.json。');
+  const now=Mapping.snapshot(raw),before=model.config.schema;
+  const diffs=Mapping.difference(before,now);
+  const info=diffs.length?notice('发现 '+diffs.length+' 处变化，旧映射保持不变。','warn'):
+    notice('已核对的结构一致。实际选项、权限与页面内容仍需检查。');
+  show('表单结构比对',info+fieldList([['当前配置',before.module+' · '+before.site+before.route],
+    ['对比文件',now.module+' · '+now.site+now.route]])+
+    (diffs.length?'<ul>'+diffs.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>':'')+
+    (now.partial?notice('新结构存在未识别的控件或未采集的选项，请人工补齐。','warn'):'')+
+    '<p class="muted">本次只比对。要替换当前表单，可在字段映射中选择“载入配置”。</p>',cmd('close','返回映射','','primary'),true);
+}
 function choose(el){$(el).value='';$(el).click();}
 function click(button) {
   const act=button.dataset.act,j=currentJob(),id=Number(button.dataset.id);
@@ -428,6 +455,9 @@ function click(button) {
     }
     case 'approve':confirmReview(j);break;
     case 'forceReview':complete(j);break;
+    case 'packet':packetPreview(j);break;
+    case 'packet-out':saveJSON('draft-'+j.id+'.json',api.draftPacket(j,model));break;
+    case 'compare-schema':choose('compareSchema');break;
     case 'simulate':simulate(j).catch(error);break;
     case 'undo':api.check(j,false);redrawJob();toast('已撤销复核');break;
     case 'save':saveJSON('batch.json',batch);dirty=false;header();toast('已请求下载复核进度');break;
@@ -487,6 +517,10 @@ document.addEventListener('change',async e=>{
       api.matchFiles(batch,list);modal.close();dirty=true;render();
       const all=batch.jobs.flatMap(j=>j.attachments);
       toast('已匹配 '+all.filter(a=>a.state==='名称匹配').length+' / '+all.length+' 个附件引用');
+    }else if(el.id==='compareSchema' && el.files.length) {
+      const file=el.files[0];
+      if(file.size>2000000)throw Error('字段配置过大');
+      compareForm(JSON.parse(await file.text()));
     }else if(el.id==='schema' && el.files.length) {
       if(el.files[0].size>2000000)throw Error('字段配置过大');
       const obj=JSON.parse(await el.files[0].text());

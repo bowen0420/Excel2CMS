@@ -1,26 +1,59 @@
 <!doctype html>
 <html lang="zh-CN">
+<head>
 <meta charset="utf-8">
-<title>Excel2CMS · 只读采集</title>
+<title>Excel2CMS · 采集与核对</title>
 <style>
-body{width:356px;margin:20px;background:#f7fafa;color:#203c36;font:14px/1.6 system-ui}
-h1{font-size:17px;margin-bottom:8px}button{font:inherit;background:#06785c;color:white;font-weight:bold;border:0;border-radius:8px;padding:9px 15px;cursor:pointer}button:disabled{opacity:.42}
-p{overflow-wrap:anywhere}pre{border-radius:8px;padding:12px;white-space:pre-wrap;max-height:165px;overflow:auto;background:#fff;overflow-wrap:anywhere}#status{font-size:12px}
-input{font:inherit;width:160px;padding:8px;border:1px solid #bfd5cd;border-radius:7px}details{margin-top:15px}summary{cursor:pointer}#save{float:right}
+*{box-sizing:border-box}body{width:388px;margin:0;background:#f6f9f8;color:#1b3732;font:14px/1.5 system-ui,sans-serif;padding:18px}
+header,nav,.row,#actions{display:flex;align-items:center;gap:8px}h1{font-size:18px;margin:0;letter-spacing:-.6px}h1 span{color:#028366}
+small{margin-left:auto;color:#08684e;border:1px solid #abd6c7;padding:2px 8px;border-radius:14px}
+nav{margin:16px 0 12px;padding:4px;background:#e4ece9;border-radius:10px;gap:3px}
+button,input,select{font:inherit;border:1px solid #c4d5d0;color:inherit;padding:8px 10px;background:white;border-radius:7px}
+button{cursor:pointer;font-weight:600}button:disabled{cursor:default;opacity:.45}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #038761;outline-offset:2px}
+nav button{flex:1;border:0;background:none;line-height:1.25}nav [aria-pressed=true]{background:#fff;color:#00694c;box-shadow:0 1px 4px #13382b15}
+p{font-size:13px;color:#45645b;margin:9px 0 12px;overflow-wrap:anywhere}
+.primary{background:#087b5e;color:white;border-color:#087b5e}
+#read{width:100%}input{flex:1;min-width:0}#status{font-size:12px;margin-bottom:0}#status[data-error=true],#comparison{color:#935117}
+#results{margin-top:13px;background:white;border:1px solid #d9e7e1;border-radius:11px;padding:12px}
+#info{font-size:13px;overflow-wrap:anywhere}select{max-width:140px;margin-left:auto;font-size:12px;padding:5px}
+#preview{margin:10px 0;padding:0;max-height:197px;overflow:auto;list-style:none}
+li{overflow-wrap:anywhere;border-bottom:1px solid #ebf0ef;font-size:13px;padding:7px 0}
+li span{display:block;font-size:11px;color:#137557;margin-bottom:2px}
+#actions button{flex:1;font-size:13px}#compare{width:100%;font-size:13px;margin-top:8px}
+#issues{color:#8b581e}footer{font-size:11px;color:#61766f;margin-top:14px}
+[hidden]{display:none!important}
 </style>
-<h1>Excel2CMS · 只读采集</h1>
-<p>在获准使用的公开文章页操作。请检查地址和全文，链接和媒体仅保留提示。</p>
-<button id="read">读取当前文章</button>
-<button id="save" disabled>导出 JSON</button>
-<details>
-<summary>提取表单结构</summary>
-<p>仅在有权限的空白新增页使用。导出站点、路径、字段标签和类型等结构信息。请勿公开后台配置。</p>
-<input id="module" maxlength="64" aria-label="目标模块" placeholder="填写目标模块名">
-<button id="describe">读取空白新增页</button>
-</details>
-<p id="status" role="status">不会写入当前网站或提交后台。</p>
-<pre id="preview" hidden></pre>
+</head>
+<body>
+<header><h1>Excel<span>2</span>CMS</h1><small>只读 · v1.2.0</small></header>
+<nav aria-label="采集类型">
+<button id="articleTab" aria-pressed="true">网页正文</button>
+<button id="formTab" aria-pressed="false">CMS 表单</button>
+</nav>
+<section id="articleBox">
+<p>在获准使用的公开 HTTPS 文章页提取文字。媒体和链接仅保留提示。</p>
+<button id="read" class="primary">读取当前文章</button>
+</section>
+<section id="formBox" hidden>
+<p>仅在有权访问的空白新增页使用。模块名应与 Excel 一致，不读取输入值或选项文字。</p>
+<div class="row"><input id="module" maxlength="64" aria-label="目标模块" placeholder="如 图书馆资讯">
+<button id="describe" class="primary">读取表单结构</button></div>
+</section>
+<p id="status" role="status">只在点击后读取当前标签页。</p>
+<section id="results" hidden>
+<div class="row"><b id="info"></b><select id="filter" aria-label="筛选分段">
+<option value="all">全部分段</option><option value="material">附件与媒体</option><option value="check">链接与分页</option>
+</select></div>
+<p id="issues" hidden></p>
+<ol id="preview" tabindex="0"></ol>
+<div id="actions"><button id="copy">复制 JSON</button><button id="save" class="primary">导出 JSON</button></div>
+<button id="compare" hidden>与工作台草稿核对单比对</button>
+<input type="file" id="packet" accept=".json" hidden>
+<p id="comparison" role="status" hidden></p>
+</section>
+<footer>不填表，不提交，不上传。导出前请检查内容和站点信息。</footer>
 <script src="inspect.js"></script>
 <script src="form.js"></script>
 <script src="popup.js"></script>
+</body>
 </html>

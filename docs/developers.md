@@ -82,6 +82,8 @@ console.log(Mapping.coverage(b, m))
 
 ## 草稿适配器
 
+v1.2.0 增加 `draftPacket(job,binding)` 和 `createCMSAdapter({schema,driver,ledger})`。新集成推荐先看 [通用驱动约定](adapter.md)，用 `npm run adapter` 运行模拟回读。以下为底层接口。
+
 先运行 `node examples/draft.cjs`。在一次模拟中初次返回 saved，再次返回 skip，写入计数为 1。网页对应的实现是 `web/mock.js`。开发者自带的适配器才决定如何读写数据，公开包没有生产连接器。
 
 `Flow.run([plan], io, 'draft')` 串行处理计划。`'prefill'` 只接受一条无图片和附件的记录，执行填入与回读，不调用保存。调用前确认目标没有自动保存。接入时需要实现下列方法。

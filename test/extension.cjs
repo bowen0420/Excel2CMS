@@ -57,3 +57,34 @@ assert.equal(api.Mapping.bind(result,batch).rules[0].source,'标题');
 context.document.forms.push(view);
 assert.ok(capture(context.location.href,'图书馆资讯').error);
 console.log('通过 · 扩展清单、模拟文章提取、媒体占位、附件识别、表单标签与地址限制');
+
+// Distinguish repeated labels in different visible fieldsets and resolve local ARIA references.
+context.document.forms=[view];
+const aria=element('span','项目名称');
+const legend=element('legend','报名信息');
+const wrap=element('label','',{},[{nodeType:3,nodeValue:'联系人'},element('input')]);
+const titleControl={...element('input','',{'aria-labelledby':'name'}),type:'text',
+  closest:()=>({querySelector:()=>legend})};
+const phone={...element('input'),labels:[wrap],type:'tel',readOnly:true};
+const action=element('button','保存草稿');
+for(const el of [titleControl,phone])Object.defineProperty(el,'value',{get(){throw Error('读取了字段值');}});
+context.document.getElementById=id=>id==='name'?aria:null;
+view.contains=x=>x===aria;
+view.querySelectorAll=sel=>sel.startsWith('button')?[action]:[titleControl,phone];
+const structured=capture(context.location.href,'活动');
+assert.equal(structured.fields[0].section,'报名信息');
+assert.equal(structured.fields[0].label,'项目名称');
+assert.equal(structured.fields[1].label,'联系人');
+assert.ok(structured.fields[1].readOnly);
+assert.equal(structured.partial,false);
+const compare=vm.runInNewContext(formCode+'\ncomparePacket',context);
+const packets={format:'excel2cms-draft-1',site:structured.site,route:structured.route,module:'活动',
+   fields:[{id:'F001',label:'项目名称',section:'报名信息',type:'text',value:'借阅日'}],files:[]};
+assert.equal(compare(structured,packets).errors.length,0);
+assert.ok(compare(structured,{...packets,fields:[{...packets.fields[0],section:'另一组'}]}).errors.length);
+assert.throws(()=>compare(structured,{...packets,route:'/wrong'}),/不匹配/);
+assert.throws(()=>compare(structured,{...packets,fields:[...packets.fields,...packets.fields]}),/重复/);
+assert.ok(compare({...structured,partial:true},packets).errors.length);
+view.querySelectorAll=sel=>sel.startsWith('button')?[action,action]:[titleControl,titleControl];
+assert.ok(capture(context.location.href,'活动').partial);
+console.log('通过 · ARIA 标签、分区、只读字段、核对单与站点路径限制');

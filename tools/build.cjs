@@ -5,7 +5,7 @@ const path = require('node:path');
 const base = path.resolve(__dirname, '..');
 const read = p => fs.readFileSync(path.join(base,p),'utf8');
 const inline = obj => JSON.stringify(obj).replace(/</g, '\\u003c');
-const ids = ['SheetReader','Boundary','Batch','Mapping','Flow','index'];
+const ids = ['SheetReader','Boundary','Batch','Mapping','Flow','Adapter','index'];
 const bundle = ids.map(name=>{
   const js=read('src/'+name+'.cjs');
   return 'modules["./'+name+'.cjs"]=(function(module,require){\n'+js+'\nreturn module.exports;\n})({},load);';

@@ -1,10 +1,16 @@
 # Excel2CMS
 
-**[Try the live demo](https://bowen0420.github.io/Excel2CMS/) · [Download the offline app](https://github.com/bowen0420/Excel2CMS/releases/download/v1.1.0/Excel2CMS.html) · [Get the source bundle](https://github.com/bowen0420/Excel2CMS/releases/download/v1.1.0/Excel2CMS-1.1.0.zip) · [Release notes](https://github.com/bowen0420/Excel2CMS/releases/tag/v1.1.0)**
+**[Try the live demo](https://bowen0420.github.io/Excel2CMS/) · [Download the offline app](https://github.com/bowen0420/Excel2CMS/releases/download/v1.2.0/Excel2CMS.html) · [Chrome extension](https://github.com/bowen0420/Excel2CMS/releases/download/v1.2.0/Excel2CMS-Chrome-1.2.0.zip) · [Get the source bundle](https://github.com/bowen0420/Excel2CMS/releases/download/v1.2.0/Excel2CMS-1.2.0.zip) · [Release notes](https://github.com/bowen0420/Excel2CMS/releases/tag/v1.2.0)**
 
 [中文说明](README.md) · [Developer guide](docs/developers.md) · [Security](SECURITY.md) · [MIT](LICENSE)
 
 Excel2CMS turns mixed spreadsheet rows into reviewable article and form records. It preserves separate editorial uses of a shared URL, identifies ambiguous article boundaries, checks local file names and previews attachments at the end of the manuscript.
+
+## Review before integrating with a CMS
+
+Unzip the Chrome package and load the directory containing manifest.json as an unpacked extension. Use **CMS 表单** on an authorized, blank creation page to inspect labels, sections and constraints. The extension does not fill or submit forms. Import the exported schema into the workbench. **比对新表单** compares a newer snapshot without replacing the existing mapping.
+
+After reviewing a single task, **草稿核对单** exports a private JSON packet. The extension compares field identities locally. To implement a trusted driver, run `npm run adapter` and follow [the working example](examples/adapter.cjs). The adapter defaults to a single prefill. Draft saving requires an explicit mode, a ledger and a saveDraft callback. The demo uses only in-memory data.
 
 ## Extract a web article
 
